@@ -1,0 +1,52 @@
+# Prueba en la caja real
+
+Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que sigamos con la transferencia de objetos.
+
+## Necesitas
+
+- Caja de entrenamiento, dos pinzas y luz dentro de la caja.
+- Teléfono y un soporte que lo mantenga fijo.
+- Cinta verde y cinta azul, mate de preferencia: la brillante refleja la luz.
+- La computadora y el teléfono en la misma red wifi.
+
+## Preparación
+
+1. En la computadora, abre una terminal en la carpeta del proyecto y ejecuta:
+
+   ```powershell
+   npm start
+   ```
+
+   Si Windows pregunta, permite el acceso en redes privadas. Deja la terminal abierta.
+2. Aparecerá una dirección que empieza con `https://`. Si salen varias, prueba una por una.
+3. Imprime `public/hoja.html` al 100 %, en carta horizontal. Entre las cruces 1 y 2 debe haber 200 mm.
+4. Pon la hoja en el piso de la caja, con la cruz 1 arriba a la izquierda según la imagen del teléfono.
+5. Rodea con cinta verde la pinza izquierda y con azul la derecha, lo más cerca posible de la punta sin estorbar la mandíbula. Un ancho de 1 cm es buen inicio.
+6. Fija el teléfono en horizontal. Las cuatro cruces deben verse completas.
+
+## Prueba
+
+1. Abre la dirección en el teléfono. El navegador avisará que la conexión no es privada, porque el certificado lo creó tu propia computadora. Entra a los detalles y elige continuar.
+2. Toca **Abrir la cámara** y acepta el permiso.
+3. Toca las cruces 1, 2, 3 y 4, y luego el centro de cada cinta.
+4. Haz la prueba de seguimiento con las dos pinzas siempre a la vista.
+5. Juega el Nivel 1 tres veces.
+
+## Anota
+
+| Dato | Se busca | Resultado |
+|---|---|---|
+| Modelo de teléfono y navegador | | |
+| Cuadros por segundo | 25 o más | |
+| Pinza izquierda detectada | 95 % o más | |
+| Pinza derecha detectada | 95 % o más | |
+| ¿El retraso de la imagen estorba? | No | |
+| ¿Contó errores que no cometiste? | No | |
+| Tiempo de cada intento | Para ajustar la meta de 30 s | |
+
+## Si algo falla
+
+- **Pierde una pinza:** agrega luz, usa cinta mate o más ancha y recalibra.
+- **Confunde los colores:** quita de la vista otros objetos verdes o azules.
+- **Marca el blanco fuera de lugar:** la hoja o el teléfono se movió. Recalibra. También influye la altura: la posición es más exacta con la punta cerca de la hoja.
+- **Menos de 25 cuadros por segundo:** cierra otras aplicaciones y anota el modelo del teléfono.
