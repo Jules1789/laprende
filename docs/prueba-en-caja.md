@@ -29,7 +29,7 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que sigam
 1. Abre la dirección en el teléfono. El navegador avisará que la conexión no es privada, porque el certificado lo creó tu propia computadora. Entra a los detalles y elige continuar.
 2. Toca **Abrir la cámara** y acepta el permiso.
 3. Toca las cruces 1, 2, 3 y 4, y luego el centro de cada cinta.
-4. Haz la prueba de seguimiento con las dos pinzas siempre a la vista.
+4. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
 5. Juega el Nivel 1 tres veces.
 
 ## Anota

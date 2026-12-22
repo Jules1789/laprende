@@ -4,6 +4,7 @@ import { SHEET, computeHomography, applyHomography, invert } from './calibration
 import { createMotion } from './motion.js';
 import { makeTargets, createLevel1, HIT_RADIUS_MM } from './level1.js';
 import { createCountdown } from './countdown.js';
+import { createLossWatch, judgeTest, MIN_FPS, MIN_DETECTION } from './tracking.js';
 import { score, LEVEL1_TARGET_MS } from './scoring.js';
 import { loadRecord, saveRecord } from './records.js';
 import { startCamera, stopCamera, cameraErrorMessage } from './camera.js';
@@ -11,9 +12,10 @@ import { createDemo } from './demo.js';
 
 const ANALYSIS_WIDTH = 320;
 const TEST_MS = 10000;
-const MIN_FPS = 25, MIN_DETECTION = 0.95, MIN_VISIBLE = 0.8;
+const MIN_VISIBLE = 0.8;
 const NAMES = { left: 'izquierda', right: 'derecha' };
 const LETTERS = { left: 'I', right: 'D' };
+const HANDS = ['left', 'right'];
 
 const $ = (id) => document.getElementById(id);
 const view = $('view'), video = $('video');
@@ -35,6 +37,8 @@ let toMm = null, toPixels = null;
 let profiles = { left: null, right: null };
 let pointer = null;         // dedo sobre la imagen, en píxeles del cuadro reducido
 let test = null, level = null, motion = null;
+let watch = null;           // pinzas que se dejaron de ver
+let lossShown = false, noticeUntil = 0;
 let countdown = null;       // { clock, then }
 let moved = false;          // el teléfono giró y la calibración ya no sirve
 let promptTimer = 0;
@@ -44,10 +48,15 @@ let promptTimer = 0;
 function showPrompt(text, { bad = false, ms = 0 } = {}) {
   clearTimeout(promptTimer);
   $('prompt').hidden = !text;
-  $('prompt').textContent = text;
+  // Reescribir el mismo texto en cada cuadro satura a los lectores de pantalla.
+  if ($('prompt').textContent !== text) $('prompt').textContent = text;
   $('prompt').classList.toggle('bad', bad);
   if (ms) promptTimer = setTimeout(() => showPrompt(''), ms);
 }
+
+const notSeen = (hands) => (hands.length === 2
+  ? 'No veo ninguna pinza.'
+  : `No veo la pinza ${NAMES[hands[0]]} (${LETTERS[hands[0]]}).`);
 
 const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
@@ -236,6 +245,7 @@ function offerTest() {
 
 function beginTest() {
   test = { startedAt: null, frames: 0, motion: createMotion() };
+  watch = createLossWatch();
   mode = 'test';
 }
 
@@ -244,26 +254,46 @@ function updateTest(hands, t) {
   test.motion.add(hands, t);
   test.frames++;
   const elapsed = t - test.startedAt;
-  showPrompt(`Mueve las dos pinzas: ${Math.max(0, Math.ceil((TEST_MS - elapsed) / 1000))} s`);
+  const unseen = watch.update(hands, t);
+  const lostNow = HANDS.filter((k) => unseen[k]);
+  const seconds = Math.max(0, Math.ceil((TEST_MS - elapsed) / 1000));
+  showPrompt(`${lostNow.length ? notSeen(lostNow) : 'Recorre la hoja con las dos pinzas.'} ${seconds} s`, { bad: lostNow.length > 0 });
   if (elapsed < TEST_MS) return;
 
   const fps = ((test.frames - 1) * 1000) / elapsed;
-  const { left, right } = test.motion.summary().visibleRatio;
-  const ok = fps >= MIN_FPS && left >= MIN_DETECTION && right >= MIN_DETECTION;
+  const { visibleRatio, pathMm } = test.motion.summary();
+  const verdict = judgeTest({ fps, visibleRatio, pathMm });
   // Hacia abajo, para que nunca se lea 95 % en rojo.
-  const percent = (r) => `${Math.floor(r * 100)} %`;
+  const detected = (k) => {
+    const good = visibleRatio[k] >= MIN_DETECTION;
+    return [`Pinza ${NAMES[k]} detectada`, `${Math.floor(visibleRatio[k] * 100)} %${good ? '' : ' (mínimo 95)'}`, good];
+  };
+  const again = ['Repetir prueba', () => getReady(beginTest)];
   test = null;
   mode = 'idle';
   showPanel({
-    title: ok ? 'El seguimiento funciona bien' : 'El seguimiento necesita ajustes',
-    text: ok ? 'Ya puedes practicar.' : 'Prueba con más luz, cintas más anchas o una calibración nueva. Se busca al menos 25 cuadros por segundo y 95 % de detección.',
+    title: verdict.ok ? 'El seguimiento funciona bien' : 'Todavía no está listo',
+    text: verdict.ok ? 'Ya puedes practicar.' : testAdvice(verdict),
     rows: [
-      ['Cuadros por segundo', String(Math.floor(fps)), fps >= MIN_FPS],
-      ['Pinza izquierda detectada', percent(left), left >= MIN_DETECTION],
-      ['Pinza derecha detectada', percent(right), right >= MIN_DETECTION],
+      detected('left'),
+      detected('right'),
+      ['Cuadros por segundo', `${Math.floor(fps)}${verdict.slow ? ` (mínimo ${MIN_FPS})` : ''}`, !verdict.slow],
     ],
-    actions: [['Ir al Nivel 1', offerLevel], ['Repetir prueba', () => getReady(beginTest)], ['Recalibrar', beginCalibration]],
+    actions: verdict.ok
+      ? [['Ir al Nivel 1', offerLevel], again, ['Recalibrar', beginCalibration]]
+      : [again, ['Recalibrar', beginCalibration], ['Jugar de todos modos', offerLevel]],
   });
+}
+
+/** Un consejo por cada cosa que falló, sin mencionar lo que salió bien. */
+function testAdvice({ slow, lost, still }) {
+  const advice = [];
+  if (lost.length === 2) advice.push('Las dos pinzas se pierden de vista: agrega luz dentro de la caja. Si sigue igual, recalibra.');
+  else if (lost.length) advice.push(`La pinza ${NAMES[lost[0]]} se pierde de vista: pon más luz o una cinta mate más ancha. Si sigue igual, recalibra.`);
+  if (still.length === 2) advice.push('Las pinzas casi no se movieron: recorre con ellas toda la hoja.');
+  else if (still.length) advice.push(`La pinza ${NAMES[still[0]]} casi no se movió: recorre con ella toda la hoja.`);
+  if (slow) advice.push('La imagen va lenta: cierra otras aplicaciones y quita el ahorro de batería.');
+  return advice.join(' ');
 }
 
 // ---------- Nivel 1 ----------
@@ -279,9 +309,25 @@ function offerLevel() {
 function beginLevel() {
   level = createLevel1(makeTargets());
   motion = createMotion();
+  play();
+}
+
+function play() {
+  watch = createLossWatch();
+  lossShown = false;
+  noticeUntil = 0;
   mode = 'level';
   $('hud').hidden = false;
-  showPrompt('');
+}
+
+/** Avisa en el momento si no se ve la pinza a la que le toca. */
+function noticeLoss(hands, t) {
+  const { current } = level.state();
+  const lost = current && watch.update(hands, t)[current.hand];
+  if (t < noticeUntil) return;
+  if (lost) showPrompt(notSeen([current.hand]), { bad: true });
+  else if (lossShown) showPrompt('');
+  lossShown = lost;
 }
 
 function updateLevel(hands, t) {
@@ -290,8 +336,14 @@ function updateLevel(hands, t) {
   if (events.includes('wrong-hand')) {
     const { hand } = level.state().current;
     showPrompt(`Pinza equivocada: este blanco es de la ${NAMES[hand]}.`, { bad: true, ms: 1800 });
+    noticeUntil = t + 1800;
   }
-  if (events.includes('hit')) showPrompt('');
+  if (events.includes('hit')) {
+    showPrompt('');
+    noticeUntil = 0;
+    watch = createLossWatch(); // da tiempo de acercar la otra pinza
+  }
+  noticeLoss(hands, t);
   const s = level.state();
   $('hud-count').textContent = `Blancos ${s.index}/10`;
   $('hud-time').textContent = `${Math.floor(s.elapsedMs / 1000)} s`;
@@ -325,7 +377,7 @@ function finishLevel() {
     title: reliable ? `${r.percent} %` : 'Seguimiento insuficiente',
     text: reliable
       ? (isRecord ? `Nuevo récord. ${advice(r)}` : advice(r))
-      : 'Las pinzas se perdieron de vista demasiado tiempo, así que este intento no cuenta. Mejora la luz o recalibra.',
+      : voidReason(s.visibleBy),
     stars: reliable ? r.stars : null,
     rows: reliable ? [
       ['Calidad (80 %)', `${r.quality} %`],
@@ -337,6 +389,12 @@ function finishLevel() {
     ] : [],
     actions,
   });
+}
+
+function voidReason(visibleBy) {
+  const lost = HANDS.filter((k) => visibleBy[k] < MIN_VISIBLE);
+  const who = lost.length === 2 ? 'Las dos pinzas se perdieron' : `La pinza ${NAMES[lost[0]]} se perdió`;
+  return `${who} de vista demasiado tiempo, así que este intento no cuenta. Agrega luz o recalibra.`;
 }
 
 function advice({ percent, parts, speed }) {
@@ -386,8 +444,7 @@ async function resume() {
   }
   getReady(() => {
     level.resume(performance.now());
-    mode = 'level';
-    $('hud').hidden = false;
+    play();
   });
 }
 
@@ -443,7 +500,7 @@ function draw(t) {
     small.height = Math.round((ANALYSIS_WIDTH * height) / width);
   }
   const target = mode === 'level' ? level.state().current : null;
-  if (demo) demo.draw(ctx, t, target);
+  if (demo) demo.draw(ctx, t, target, mode === 'test');
   else ctx.drawImage(video, 0, 0, width, height);
   smallCtx.drawImage(demo ? view : video, 0, 0, small.width, small.height);
   image = smallCtx.getImageData(0, 0, small.width, small.height);
@@ -571,18 +628,23 @@ function toImage(event) {
 }
 
 const calibrating = () => ['corners', 'tape-left', 'tape-right'].includes(mode);
+function releasePointer() {
+  pointer = null;
+  $('restart').hidden = !calibrating();
+}
 view.addEventListener('pointerdown', (e) => {
   if (!calibrating()) return;
   view.setPointerCapture(e.pointerId);
   pointer = toImage(e);
+  $('restart').hidden = Boolean(pointer); // despeja la imagen mientras se apunta
 });
 view.addEventListener('pointermove', (e) => { if (pointer) pointer = toImage(e) ?? pointer; });
 view.addEventListener('pointerup', () => {
   const point = pointer;
-  pointer = null;
+  releasePointer();
   if (point) handleTap(point);
 });
-view.addEventListener('pointercancel', () => { pointer = null; });
+view.addEventListener('pointercancel', releasePointer);
 
 $('start').addEventListener('click', start);
 $('stop').addEventListener('click', finishLevel);

@@ -106,3 +106,11 @@ test('mide si se vio la pinza a la que le toca', () => {
   g.update({ left: { x: 90, y: 90 }, right: null }, 120);
   assert.equal(g.state().activeVisible, 0.5);
 });
+test('distingue qué pinza se perdió de vista', () => {
+  const g = createLevel1(T);
+  quieto(g, NADA, 0, 450);
+  quieto(g, enA, 500, 800);
+  quieto(g, { left: null, right: { x: 100, y: 100 } }, 850, 1000);
+  assert.ok(g.state().visibleBy.left < 0.5);
+  assert.equal(g.state().visibleBy.right, 1);
+});

@@ -1,0 +1,93 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Médicos residentes de cirugía e internos de pregrado que están aprendiendo laparoscopía. Practican de dos formas:
+
+- **Solos:** la app tiene que enseñar y corregir sin nadie al lado.
+- **En sesiones guiadas:** un médico supervisa y revisa su avance.
+
+## Product Purpose
+
+Practicar laparoscopía como un videojuego, con el teléfono y la caja de entrenamiento que cada quien ya tiene, sin comprar un simulador caro.
+
+Funciona si, tras unas semanas de práctica, quien lo usa:
+
+- conoce las pinzas y maneja todo el sistema;
+- coordina mejor las dos manos;
+- controla la profundidad;
+- se mueve sin trabarse;
+- identifica mejor las estructuras.
+
+## Positioning
+
+El teléfono hace de laparoscopio sobre una caja real: se practica con pinzas y objetos reales, con tacto, y la app pone encima el juego, la guía y la calificación. No requiere lentes de realidad virtual ni equipo especial.
+
+## Operating Context
+
+- Caja de entrenamiento con luz, teléfono fijo encima y en horizontal, hoja impresa en el piso de la caja.
+- Cinta de color en la punta de cada pinza: verde en la izquierda y azul en la derecha.
+- Durante el ejercicio las dos manos están ocupadas con las pinzas. Para tocar la pantalla hay que soltar una.
+- La imagen del teléfono se puede pasar a una tele o monitor.
+
+## Capabilities and Constraints
+
+Ya funciona, probado solo con cámara y pinzas simuladas:
+
+- calibración, prueba de seguimiento y Nivel 1 "Conoce tus pinzas";
+- porcentaje, estrellas, desglose y récord guardado en el teléfono.
+
+Reglas confirmadas:
+
+- La calidad vale 80 % y la velocidad 20 %.
+- Estrellas: 1 desde 50 %, 2 desde 70 %, 3 solo con 100 %. Incompleto no recibe estrellas.
+- La transferencia de objetos es el siguiente nivel.
+
+Límites:
+
+- Lo virtual no se siente; el tacto viene de los objetos reales.
+- Con una sola cámara la profundidad es aproximada.
+- El video se procesa en el teléfono; no se graba ni se envía.
+- La cámara exige una dirección https.
+- No certifica competencia quirúrgica.
+
+Distribución: gratis y abierto, desde un enlace.
+
+Por decidir:
+
+- dónde se publicará (hoy solo corre desde la computadora);
+- cómo verá el médico supervisor el avance de cada quien, ya que los récords viven en cada teléfono y no hay cuentas;
+- la meta de 30 segundos del Nivel 1, provisional hasta tener tiempos reales;
+- los lentes Meta, posible segunda etapa.
+
+## Brand Commitments
+
+- Tendrá nombre propio, todavía sin definir. "Simulador de laparoscopía" es provisional.
+- Idioma: español.
+
+## Evidence on Hand
+
+- Prototipo y demostración con pinzas simuladas (`public/`, `?demo=1`).
+- Diseño aprobado: `docs/superpowers/specs/2026-12-22-simulador-laparoscopia-design.md`.
+- Guía para la prueba real: `docs/prueba-en-caja.md`.
+
+No hay todavía pruebas en una caja real, resultados de aprendizaje, usuarios, testimonios ni avales. No deben inventarse ni insinuarse.
+
+## Product Principles
+
+1. **Hacerlo bien vale más que hacerlo rápido.** La calificación y los mensajes nunca premian la prisa.
+2. **La calificación tiene que ser justa.** Una falla de la cámara no debe subir ni bajar el resultado; si la medición no es confiable, el intento no cuenta.
+3. **Con lo que ya tienen.** Ninguna función básica debe exigir equipo nuevo.
+4. **Se entiende sin instructor.** Cada error dice qué pasó y qué hacer.
+5. **Honesto sobre sus límites.** Es práctica, no certificación.
+
+## Accessibility & Inclusion
+
+- La mano nunca se indica solo por color: siempre lleva también la letra I o D.
+- Sin otro requisito establecido.

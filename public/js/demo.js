@@ -11,14 +11,25 @@ export function createDemo() {
   const tips = { left: { x: 60, y: 75 }, right: { x: 140, y: 75 } };
   let lastT = null;
 
-  function move(t, current) {
-    const dt = lastT === null ? 0 : Math.min(100, t - lastT) / 1000;
-    lastT = t;
-    if (!current) return;
-    const tip = tips[current.hand];
-    const dx = current.x - tip.x, dy = current.y - tip.y, d = Math.hypot(dx, dy);
+  /** Para la prueba de seguimiento: cada pinza da vueltas alrededor de su lugar. */
+  function wander(t, dt) {
+    for (const [hand, x, turn] of [['left', 60, 1], ['right', 140, -1]]) {
+      const a = (turn * t) / 600;
+      approach(tips[hand], { x: x + 25 * Math.cos(a), y: 75 + 25 * Math.sin(a) }, dt);
+    }
+  }
+
+  function approach(tip, goal, dt) {
+    const dx = goal.x - tip.x, dy = goal.y - tip.y, d = Math.hypot(dx, dy);
     const step = Math.min(d, SPEED_MM_S * dt);
     if (d > 0) { tip.x += (dx / d) * step; tip.y += (dy / d) * step; }
+  }
+
+  function move(t, current, testing) {
+    const dt = lastT === null ? 0 : Math.min(100, t - lastT) / 1000;
+    lastT = t;
+    if (testing) wander(t, dt);
+    else if (current) approach(tips[current.hand], current, dt);
   }
 
   return {
@@ -26,8 +37,8 @@ export function createDemo() {
     height: HEIGHT,
     corners: CORNERS,
     tipPixels: (hand) => applyHomography(toPixels, tips[hand]),
-    draw(ctx, t, current) {
-      move(t, current);
+    draw(ctx, t, current, testing = false) {
+      move(t, current, testing);
       ctx.fillStyle = '#4a3431';
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       ctx.fillStyle = '#e9e6e0';
