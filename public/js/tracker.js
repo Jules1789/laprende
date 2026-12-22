@@ -1,16 +1,34 @@
-import { rgbToHsv, hueDistance, isColorful } from './color.js';
+import { hueDistance, MIN_SATURATION, MIN_VALUE } from './color.js';
 
 const HUE_TOLERANCE = 18;
 
+/**
+ * Marca con 1 los píxeles del color buscado. Corre decenas de miles de veces por
+ * cuadro: evita crear objetos y descarta los grises antes de calcular el tono.
+ */
+function mask({ data }, hue, total) {
+  const pending = new Uint8Array(total);
+  const minMax = MIN_VALUE * 255;
+  for (let i = 0, p = 0; i < total; i++, p += 4) {
+    const r = data[p], g = data[p + 1], b = data[p + 2];
+    const max = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    if (max < minMax) continue;
+    const d = max - (r < g ? (r < b ? r : b) : (g < b ? g : b));
+    if (d < MIN_SATURATION * max) continue;
+    let h;
+    if (max === r) h = 60 * ((g - b) / d);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+    if (hueDistance(h, hue) <= HUE_TOLERANCE) pending[i] = 1;
+  }
+  return pending;
+}
+
 /** Centro de la mancha más grande del color buscado, o null si no aparece. */
 export function findMarker(image, profile, minPixels = 12) {
-  const { data, width, height } = image;
+  const { width, height } = image;
   const total = width * height;
-  const pending = new Uint8Array(total);
-  for (let i = 0; i < total; i++) {
-    const c = rgbToHsv(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
-    if (isColorful(c) && hueDistance(c.h, profile.h) <= HUE_TOLERANCE) pending[i] = 1;
-  }
+  const pending = mask(image, profile.h, total);
 
   let best = null;
   const stack = [];
