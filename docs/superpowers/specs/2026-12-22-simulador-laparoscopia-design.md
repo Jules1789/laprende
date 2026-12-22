@@ -70,6 +70,8 @@ Porcentaje = 20 % velocidad + 80 % calidad. Decisión del usuario: hoy importa m
 
 Las metas son provisionales: se ajustan con tiempos reales de residentes e internos. La app muestra el desglose para que se sepa qué mejorar. El recorrido se mide en el plano de la hoja, así que es una aproximación.
 
+Antes de cada intento hay 5 segundos para retomar las pinzas. Si la pinza a la que le toca se ve en menos de 80 % de los cuadros, el intento no cuenta.
+
 Los récords se guardan en el propio teléfono.
 
 ## Privacidad

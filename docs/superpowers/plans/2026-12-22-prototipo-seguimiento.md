@@ -302,7 +302,7 @@ test('explica los fallos de cámara', () => {
 - [ ] **Step 5:** Implementar el flujo: Inicio (récord y enlace a la hoja) → Cámara → tocar las 4 esquinas → tocar cinta izquierda → tocar cinta derecha → Prueba de seguimiento → Nivel 1 → Resultado con estrellas, porcentaje y desglose.
   - Analizar cada cuadro reducido a 320 px de ancho; dibujar video y gráficos en el mismo canvas.
   - Prueba de seguimiento: 10 s con ambas pinzas a la vista. Muestra cuadros por segundo y porcentaje detectado por pinza, y marca si cumplen 25 y 95 %.
-  - Si en el Nivel 1 la suma de visibilidad de ambas pinzas es menor de 80 %, mostrar "Seguimiento insuficiente" y no guardar récord.
+  - Si en el Nivel 1 la pinza del blanco actual se ve en menos de 80 % de los cuadros, mostrar "Seguimiento insuficiente" y no guardar récord.
   - `visibilitychange` pausa y reanuda con un botón. Si cambia la orientación, termina el intento y pide recalibrar.
   - Botones de al menos 44 px; blancos distinguidos por color y por letra, I o D.
 - [ ] **Step 6:** Implementar `?demo=1`, que sustituye la cámara y calibra automáticamente.

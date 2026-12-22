@@ -49,6 +49,13 @@ button:disabled { opacity: .6; cursor: default; }
 }
 #hud span { background: rgb(13 36 39 / .85); padding: 6px 12px; border-radius: 6px; font-weight: 600; }
 #hud button { margin-left: auto; pointer-events: auto; }
+#restart {
+  position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+}
+#count {
+  position: absolute; inset: 0; display: grid; place-content: center; pointer-events: none;
+  font-size: 7rem; font-weight: 700; line-height: 1; text-shadow: 0 0 12px #000, 0 0 4px #000;
+}
 #prompt {
   position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%;
   transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);

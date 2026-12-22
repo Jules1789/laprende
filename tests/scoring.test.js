@@ -22,7 +22,7 @@ test('casi perfecto no llega a tres estrellas', () => {
 });
 test('la prisa descuidada no gana estrellas', () => {
   const r = score({ ...base, elapsedMs: 10000, errors: 5, pathMm: 4500 });
-  assert.equal(r.quality, 37); assert.equal(r.percent, 49); assert.equal(r.stars, 0);
+  assert.equal(r.quality, 36); assert.equal(r.percent, 49); assert.equal(r.stars, 0);
 });
 test('lento pero limpio conserva la calidad', () => {
   const r = score({ ...base, elapsedMs: 90000 });
@@ -54,4 +54,9 @@ test('tolera un almacenamiento bloqueado', () => {
   const s = { getItem: falla, setItem: falla };
   assert.equal(loadRecord(s, 'nivel1'), null);
   assert.equal(saveRecord(s, 'nivel1', { percent: 70, stars: 2 }), false);
+});
+test('el desglose no muestra 100 si faltó algo', () => {
+  const r = score({ ...base, elapsedMs: 30100 });
+  assert.equal(r.percent, 99);
+  assert.equal(r.speed, 99);
 });

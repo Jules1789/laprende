@@ -3,6 +3,7 @@ import { findMarker } from './tracker.js';
 import { SHEET, computeHomography, applyHomography, invert } from './calibration.js';
 import { createMotion } from './motion.js';
 import { makeTargets, createLevel1, HIT_RADIUS_MM } from './level1.js';
+import { createCountdown } from './countdown.js';
 import { score, LEVEL1_TARGET_MS } from './scoring.js';
 import { loadRecord, saveRecord } from './records.js';
 import { startCamera, stopCamera, cameraErrorMessage } from './camera.js';
@@ -25,7 +26,8 @@ const demo = new URLSearchParams(location.search).has('demo') ? createDemo() : n
 const RECORD_KEY = demo ? 'nivel1-demo' : 'nivel1';
 const storage = (() => { try { return localStorage; } catch { return null; } })();
 
-let mode = 'home'; // home | corners | tape-left | tape-right | idle | test | level | paused
+// home | corners | tape-left | tape-right | idle | countdown | test | level | paused | result
+let mode = 'home';
 let running = false;
 let image = null;           // último cuadro reducido
 let corners = [];           // en píxeles del cuadro reducido
@@ -33,6 +35,8 @@ let toMm = null, toPixels = null;
 let profiles = { left: null, right: null };
 let pointer = null;         // dedo sobre la imagen, en píxeles del cuadro reducido
 let test = null, level = null, motion = null;
+let countdown = null;       // { clock, then }
+let moved = false;          // el teléfono giró y la calibración ya no sirve
 let promptTimer = 0;
 
 // ---------- Interfaz ----------
@@ -49,7 +53,7 @@ const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 function showPanel({ title, text = '', stars = null, rows = [], actions }) {
   showPrompt('');
-  $('hud').hidden = true;
+  $('hud').hidden = $('restart').hidden = $('count').hidden = true;
   $('panel-title').textContent = title;
   $('panel-text').textContent = text;
   $('panel-stars').hidden = stars === null;
@@ -139,8 +143,10 @@ function beginCalibration() {
   corners = [];
   toMm = toPixels = null;
   profiles = { left: null, right: null };
-  level = test = null;
-  $('hud').hidden = true;
+  level = test = countdown = null;
+  moved = false;
+  $('hud').hidden = $('count').hidden = true;
+  $('restart').hidden = false;
   mode = 'corners';
   if (demo) return calibrateDemo();
   showPrompt('Toca la cruz 1. Puedes deslizar el dedo para afinar.');
@@ -171,7 +177,7 @@ function handleTap(point) {
     if (corners.length < 4) return showPrompt(`Toca la cruz ${corners.length + 1}.`);
     if (!setCorners(corners)) {
       corners = [];
-      return showPrompt('No reconocí la hoja. Toca las cruces en orden: 1, 2, 3 y 4. Empieza por la 1.', { bad: true });
+      return showPrompt('No reconocí la hoja. Toca las cruces en orden: 1, 2, 3 y 4. La 1 debe verse arriba a la izquierda.', { bad: true });
     }
     mode = 'tape-left';
     return showPrompt('Toca la cinta de la pinza izquierda.');
@@ -195,6 +201,28 @@ function handleTap(point) {
   }
 }
 
+// ---------- Cuenta regresiva ----------
+
+/** Da tiempo de retomar las pinzas: para tocar la pantalla hubo que soltar una. */
+function getReady(then) {
+  countdown = { clock: createCountdown(), then };
+  mode = 'countdown';
+  $('count').textContent = '';
+  $('count').hidden = false;
+  showPrompt('Toma las dos pinzas.');
+}
+
+function updateCountdown(t) {
+  const left = countdown.clock.update(t);
+  $('count').textContent = left;
+  if (left > 0) return;
+  const { then } = countdown;
+  countdown = null;
+  $('count').hidden = true;
+  showPrompt('');
+  then();
+}
+
 // ---------- Prueba de seguimiento ----------
 
 function offerTest() {
@@ -202,7 +230,7 @@ function offerTest() {
   showPanel({
     title: 'Prueba de seguimiento',
     text: 'Durante 10 segundos, mueve las dos pinzas sobre la hoja sin sacarlas de la imagen.',
-    actions: [['Empezar prueba', beginTest], ['Recalibrar', beginCalibration]],
+    actions: [['Empezar prueba', () => getReady(beginTest)], ['Recalibrar', beginCalibration]],
   });
 }
 
@@ -234,7 +262,7 @@ function updateTest(hands, t) {
       ['Pinza izquierda detectada', percent(left), left >= MIN_DETECTION],
       ['Pinza derecha detectada', percent(right), right >= MIN_DETECTION],
     ],
-    actions: [['Ir al Nivel 1', offerLevel], ['Repetir prueba', beginTest], ['Recalibrar', beginCalibration]],
+    actions: [['Ir al Nivel 1', offerLevel], ['Repetir prueba', () => getReady(beginTest)], ['Recalibrar', beginCalibration]],
   });
 }
 
@@ -244,7 +272,7 @@ function offerLevel() {
   showPanel({
     title: 'Nivel 1: Conoce tus pinzas',
     text: 'Lleva a cada blanco la pinza que indica su letra: I izquierda, D derecha. Mantén la punta ahí un instante. Importa más hacerlo bien que rápido.',
-    actions: [['Empezar', beginLevel]],
+    actions: [['Empezar', () => getReady(beginLevel)]],
   });
 }
 
@@ -273,10 +301,11 @@ function updateLevel(hands, t) {
 
 function finishLevel() {
   const s = level.state();
-  const { pathMm, pauses, visibleRatio } = motion.summary();
+  const { pathMm, pauses } = motion.summary();
   level = null;
-  mode = 'idle';
-  const actions = [['Repetir', beginLevel], ['Recalibrar', beginCalibration], ['Inicio', goHome]];
+  mode = 'result';
+  const repeat = () => (moved ? askRecalibration() : getReady(beginLevel));
+  const actions = [['Repetir', repeat], ['Recalibrar', beginCalibration], ['Inicio', goHome]];
 
   if (!s.finished) {
     return showPanel({
@@ -290,12 +319,12 @@ function finishLevel() {
     finished: true, elapsedMs: s.elapsedMs, targetMs: LEVEL1_TARGET_MS,
     pathMm: pathMm.left + pathMm.right, idealMm: s.idealMm, errors: s.errors, pauses,
   });
-  const reliable = visibleRatio.left + visibleRatio.right >= MIN_VISIBLE;
+  const reliable = s.activeVisible >= MIN_VISIBLE;
   const isRecord = reliable && saveRecord(storage, RECORD_KEY, r);
   showPanel({
     title: reliable ? `${r.percent} %` : 'Seguimiento insuficiente',
     text: reliable
-      ? (isRecord ? 'Nuevo récord.' : advice(r))
+      ? (isRecord ? `Nuevo récord. ${advice(r)}` : advice(r))
       : 'Las pinzas se perdieron de vista demasiado tiempo, así que este intento no cuenta. Mejora la luz o recalibra.',
     stars: reliable ? r.stars : null,
     rows: reliable ? [
@@ -310,41 +339,69 @@ function finishLevel() {
   });
 }
 
-function advice({ parts, speed }) {
+function advice({ percent, parts, speed }) {
+  if (percent === 100) return 'Ejercicio perfecto.';
   const options = [
     [parts.errors, 'Fíjate en la letra del blanco antes de mover la pinza.'],
     [parts.economy, 'Busca el camino más directo a cada blanco.'],
     [parts.pauses, 'Procura que el movimiento sea continuo.'],
     [speed, 'Tu técnica va bien. Ahora gana fluidez.'],
   ];
-  const [lowest, text] = options.reduce((a, b) => (b[0] < a[0] ? b : a));
-  return lowest === 100 ? 'Ejercicio perfecto.' : text;
+  return options.reduce((a, b) => (b[0] < a[0] ? b : a))[1];
 }
 
 // ---------- Interrupciones ----------
 
 function interrupt() {
+  if (mode === 'countdown' && !level) {
+    const { then } = countdown;
+    countdown = null;
+    return then === beginTest ? offerTest() : offerLevel();
+  }
   if (mode === 'test') return offerTest();
-  if (mode !== 'level') return;
+  if (mode !== 'level' && mode !== 'countdown') return;
+  countdown = null;
   level.pause(performance.now());
+  showPause('El reloj está detenido. Si moviste el teléfono, recalibra.');
+}
+
+function showPause(text) {
   mode = 'paused';
   showPanel({
     title: 'Ejercicio en pausa',
-    text: 'El reloj está detenido.',
-    actions: [['Continuar', resume], ['Terminar', finishLevel]],
+    text,
+    actions: [['Continuar', resume], ['Recalibrar', beginCalibration], ['Terminar', finishLevel]],
   });
 }
 
-function resume() {
-  level.resume(performance.now());
-  mode = 'level';
-  $('hud').hidden = false;
+async function resume() {
+  if (!demo) {
+    // Tras una llamada el video puede quedar detenido o la cámara seguir ocupada.
+    const paused = level;
+    try { await video.play(); } catch { /* se comprueba abajo */ }
+    if (level !== paused || mode !== 'paused') return;
+    if (video.paused || video.srcObject?.getVideoTracks()[0]?.muted) {
+      return showPause('La cámara sigue detenida. Espera a que se libere y vuelve a continuar.');
+    }
+  }
+  getReady(() => {
+    level.resume(performance.now());
+    mode = 'level';
+    $('hud').hidden = false;
+  });
 }
 
 function rotated() {
   if (!running || demo) return;
+  moved = true;
+  // El resultado se conserva: es normal levantar el teléfono para leerlo.
+  if (mode === 'result') return;
+  askRecalibration();
+}
+
+function askRecalibration() {
   mode = 'idle';
-  level = test = null;
+  level = test = countdown = null;
   showPanel({
     title: 'Se movió el teléfono',
     text: 'Al girarlo cambió la imagen. Fíjalo en su lugar y calibra de nuevo.',
@@ -370,6 +427,7 @@ function frame() {
     const hands = draw(t);
     if (mode === 'test') updateTest(hands, t);
     else if (mode === 'level') updateLevel(hands, t);
+    else if (mode === 'countdown') updateCountdown(t);
   }
   nextFrame();
 }
@@ -528,11 +586,13 @@ view.addEventListener('pointercancel', () => { pointer = null; });
 
 $('start').addEventListener('click', start);
 $('stop').addEventListener('click', finishLevel);
+$('restart').addEventListener('click', beginCalibration);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) interrupt();
   else if (running) keepAwake();
 });
 matchMedia('(orientation: portrait)').addEventListener('change', rotated);
+screen.orientation?.addEventListener?.('change', rotated); // también el giro de 180°
 
 if (demo) {
   $('start').textContent = 'Iniciar demostración';

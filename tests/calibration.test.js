@@ -22,3 +22,17 @@ test('rechaza esquinas casi en línea', () =>
   assert.equal(computeHomography([{ x: 0, y: 0 }, { x: 100, y: 1 }, { x: 200, y: 0 }, { x: 300, y: 1 }]), null));
 test('rechaza una hoja demasiado pequeña en la imagen', () =>
   assert.equal(computeHomography([{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 15 }, { x: 0, y: 15 }]), null));
+const recta = [{ x: 60, y: 40 }, { x: 260, y: 40 }, { x: 280, y: 160 }, { x: 40, y: 160 }];
+test('rechaza empezar por otra cruz', () => {
+  assert.ok(computeHomography(recta));
+  for (const n of [1, 2, 3]) {
+    assert.equal(computeHomography([...recta.slice(n), ...recta.slice(0, n)]), null, `giro ${n}`);
+  }
+});
+test('rechaza tocar dos veces la misma cruz', () => {
+  const [a, b, c] = recta;
+  assert.equal(computeHomography([a, b, { x: b.x + 1, y: b.y + 2 }, c]), null);
+  assert.equal(computeHomography([a, { x: a.x + 2, y: a.y }, b, c]), null);
+});
+test('rechaza tres esquinas casi en línea', () =>
+  assert.equal(computeHomography([recta[0], { x: 160, y: 38 }, recta[1], recta[2]]), null));

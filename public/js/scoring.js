@@ -4,6 +4,8 @@ const PATH_ALLOWANCE = 150; // hasta 1.5 veces el recorrido ideal vale 100
 const PENALTY = 20;
 
 const clamp = (n) => Math.min(100, Math.max(0, n));
+// Hacia abajo, para que 100 signifique perfecto; el margen absorbe decimales binarios.
+const whole = (n) => Math.floor(n + 1e-9);
 
 /** 20 % velocidad + 80 % calidad: importa más hacerlo bien que rápido. */
 export function score({ finished, elapsedMs, targetMs, pathMm, idealMm, errors, pauses }) {
@@ -12,14 +14,13 @@ export function score({ finished, elapsedMs, targetMs, pathMm, idealMm, errors, 
   const errorScore = clamp(100 - PENALTY * errors);
   const pauseScore = clamp(100 - PENALTY * pauses);
   const quality = 0.5 * economy + 0.3 * errorScore + 0.2 * pauseScore;
-  // Hacia abajo, para que 100 % signifique perfecto; el margen absorbe decimales binarios.
-  const percent = Math.floor(0.2 * speed + 0.8 * quality + 1e-9);
+  const percent = whole(0.2 * speed + 0.8 * quality);
   return {
     percent,
     stars: finished ? starsFor(percent) : 0,
-    speed: Math.round(speed),
-    quality: Math.round(quality),
-    parts: { economy: Math.round(economy), errors: errorScore, pauses: pauseScore },
+    speed: whole(speed),
+    quality: whole(quality),
+    parts: { economy: whole(economy), errors: errorScore, pauses: pauseScore },
   };
 }
 

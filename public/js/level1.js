@@ -56,19 +56,30 @@ function createHold() {
 export function createLevel1(targets) {
   let index = 0, errors = 0, idealMm = 0;
   let startedAt = null, lastT = 0, pausedAt = null, pausedMs = 0;
+  let frames = 0, activeFrames = 0;
   const from = { left: null, right: null };
+  const lastSeen = { left: 0, right: 0 };
   const hit = createHold(), wrong = createHold();
   const finished = () => index >= targets.length;
+
+  /** Lo que no se vio no suma recorrido real, así que tampoco suma ideal. */
+  function anchor(hand, point, t) {
+    if (!point) return;
+    if (!from[hand] || t - lastSeen[hand] > LOST_MS) from[hand] = point;
+    lastSeen[hand] = t;
+  }
 
   return {
     update(hands, t) {
       if (finished() || pausedAt !== null) return [];
       startedAt ??= t;
       lastT = t;
-      from.left ??= hands.left;
-      from.right ??= hands.right;
+      anchor('left', hands.left, t);
+      anchor('right', hands.right, t);
 
       const target = targets[index];
+      frames++;
+      if (hands[target.hand]) activeFrames++;
       if (wrong.update(hands[other(target.hand)], target, t)) {
         errors++;
         return ['wrong-hand'];
@@ -100,6 +111,8 @@ export function createLevel1(targets) {
       idealMm,
       finished: finished(),
       hold: hit.progress(),
+      /** Proporción de cuadros en que se vio la pinza a la que le tocaba. */
+      activeVisible: frames ? activeFrames / frames : 0,
     }),
   };
 }

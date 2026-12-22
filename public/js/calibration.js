@@ -1,13 +1,24 @@
 /** Medidas en mm entre las cruces de la hoja impresa. */
 export const SHEET = { width: 200, height: 150 };
 const MIN_AREA = 1000;
+const MIN_SIDE = 30;
+const MIN_CORNER_SINE = 0.4; // esquinas de unos 24° o más
 
-/** El cuadrilátero debe recorrerse en sentido horario y ser convexo. */
+/**
+ * Las cruces deben ir en sentido horario desde la de arriba a la izquierda, sin
+ * repetirse ni quedar en línea.
+ */
 function isValidQuad(q) {
+  const [first, second, , last] = q;
+  const startsTopLeft = second.x - first.x > Math.abs(second.y - first.y) && last.y > first.y;
+  if (!startsTopLeft) return false;
   let area = 0;
   for (let i = 0; i < 4; i++) {
     const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4];
-    if ((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x) <= 0) return false;
+    const side = Math.hypot(b.x - a.x, b.y - a.y), next = Math.hypot(c.x - b.x, c.y - b.y);
+    if (side < MIN_SIDE) return false;
+    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (cross < MIN_CORNER_SINE * side * next) return false;
     area += (a.x * b.y - b.x * a.y) / 2;
   }
   return area >= MIN_AREA;

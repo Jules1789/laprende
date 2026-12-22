@@ -7,6 +7,10 @@ const enA = { left: { x: 50, y: 50 }, right: null };
 const enB = { left: null, right: { x: 150, y: 50 } };
 const malA = { left: null, right: { x: 50, y: 50 } };
 const NADA = { left: null, right: null };
+/** Cuadros continuos con las pinzas quietas, como los de una cámara. */
+const quieto = (g, hands, desde, hasta) => {
+  for (let t = desde; t <= hasta; t += 50) g.update(hands, t);
+};
 
 test('los blancos alternan manos, caben en la hoja y están separados', () => {
   for (const random of [Math.random, () => 0.5]) {
@@ -73,15 +77,32 @@ test('una interrupción reinicia la permanencia', () => {
 });
 test('el recorrido ideal suma rectas por mano', () => {
   const g = createLevel1([...T, { x: 50, y: 100, hand: 'left' }]);
-  const l = (x, y) => ({ left: { x, y }, right: null });
+  const l = (x, y) => ({ left: { x, y }, right: enB.right });
   g.update(l(20, 50), 0);
-  g.update(enA, 100); g.update(enA, 400);
-  g.update(enB, 500); g.update(enB, 800);
-  g.update(l(50, 100), 900); g.update(l(50, 100), 1200);
+  quieto(g, l(50, 50), 50, 350);
+  quieto(g, l(50, 50), 400, 700);
+  quieto(g, l(50, 100), 750, 1050);
   assert.equal(g.state().idealMm, 30 + 0 + 50);
 });
 test('perder la pinza de verdad reinicia la permanencia', () => {
   const g = createLevel1(T);
   g.update(enA, 0); g.update(NADA, 100); g.update(NADA, 250);
   assert.deepEqual(g.update(enA, 310), []);
+});
+test('el tramo que no se vio tampoco cuenta como recorrido ideal', () => {
+  const g = createLevel1([T[0]]);
+  const l = (x) => ({ left: { x, y: 50 }, right: null });
+  g.update(l(150), 0);
+  for (let t = 40; t <= 400; t += 40) g.update(NADA, t);
+  g.update(l(70), 440);
+  quieto(g, enA, 500, 800);
+  assert.equal(g.state().idealMm, 20);
+});
+test('mide si se vio la pinza a la que le toca', () => {
+  const g = createLevel1(T);
+  g.update({ left: null, right: { x: 100, y: 100 } }, 0);
+  g.update({ left: null, right: { x: 100, y: 100 } }, 40);
+  g.update({ left: { x: 90, y: 90 }, right: null }, 80);
+  g.update({ left: { x: 90, y: 90 }, right: null }, 120);
+  assert.equal(g.state().activeVisible, 0.5);
 });
