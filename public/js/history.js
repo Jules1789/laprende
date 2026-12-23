@@ -72,7 +72,7 @@ export function summaryText(history) {
   const line = (name, a) => `${name}: ${a.percent} % (calidad ${a.quality} %, economía ${a.economy} %, `
     + `errores ${a.errors}, trabas ${a.pauses}, tiempo ${a.seconds} s)`;
   return [
-    'Simulador de laparoscopía, Nivel 1',
+    'Laprende, Nivel 1',
     `${history.length} ${history.length === 1 ? 'intento' : 'intentos'}, ${from === to ? `el ${from}` : `del ${from} al ${to}`}`,
     `Mejor resultado: ${best.percent} % (${best.stars} de 3 estrellas)`,
     line(before ? `Últimos ${count}` : 'Promedio', recent),

@@ -65,6 +65,7 @@ test('el resumen trae fechas, mejor resultado y comparación', () => {
   const t = summaryText(h);
   assert.match(t, /6 intentos, del 17 dic 2026 al 22 dic 2026/);
   assert.match(t, /Mejor resultado: 92 % \(2 de 3 estrellas\)/);
+  assert.match(t, /^Laprende, Nivel 1/);
   assert.match(t, /Últimos 3: 84 %/); assert.match(t, /3 anteriores: 60 %/);
 });
 test('la gráfica pone un punto por intento, con 100 arriba', () => {

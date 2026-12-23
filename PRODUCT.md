@@ -72,7 +72,8 @@ Por decidir:
 
 ## Brand Commitments
 
-- Tendrá nombre propio, todavía sin definir. "Simulador de laparoscopía" es provisional.
+- Se llama **Laprende** (lap + aprende; elegido el 2026-12-22), con la descripción "Simulador de laparoscopía". Falta revisar la marca en el IMPI.
+- No se anuncia como inteligencia artificial: reconoce colores y califica con reglas fijas.
 - Idioma: español.
 
 ## Evidence on Hand

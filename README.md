@@ -1,8 +1,10 @@
-# Simulador de laparoscopía
+# Laprende
+
+Simulador de laparoscopía.
 
 Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caja de entrenamiento y tus pinzas. No necesita lentes ni equipo especial.
 
-**[Abrir la app](https://jules1789.github.io/simulador-laparoscopia/)** · [Ver la demostración](https://jules1789.github.io/simulador-laparoscopia/?demo=1) · [Imprimir la hoja](https://jules1789.github.io/simulador-laparoscopia/hoja.html)
+**[Abrir la app](https://jules1789.github.io/laprende/)** · [Ver la demostración](https://jules1789.github.io/laprende/?demo=1) · [Imprimir la hoja](https://jules1789.github.io/laprende/hoja.html)
 
 > **Prototipo.** Solo se ha probado con cámara y pinzas simuladas; falta la prueba en una caja real. Es una herramienta de práctica: no certifica competencia quirúrgica.
 
