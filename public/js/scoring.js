@@ -1,6 +1,7 @@
+import { PATH_ALLOWANCE } from './route.js';
+
 /** Meta provisional: se ajusta con tiempos reales de residentes e internos. */
 export const LEVEL1_TARGET_MS = 30000;
-const PATH_ALLOWANCE = 150; // hasta 1.5 veces el recorrido ideal vale 100
 const PENALTY = 20;
 
 const clamp = (n) => Math.min(100, Math.max(0, n));
@@ -8,9 +9,11 @@ const clamp = (n) => Math.min(100, Math.max(0, n));
 const whole = (n) => Math.floor(n + 1e-9);
 
 /** 20 % velocidad + 80 % calidad: importa más hacerlo bien que rápido. */
-export function score({ finished, elapsedMs, targetMs, pathMm, idealMm, errors, pauses }) {
+export function score({ finished, elapsedMs, targetMs, pathMm, idealMm, detourMm = 0, errors, pauses }) {
   const speed = clamp(100 - ((elapsedMs - targetMs) / (2 * targetMs)) * 100);
-  const economy = pathMm > 0 ? clamp((PATH_ALLOWANCE * idealMm) / pathMm) : 0;
+  const allowed = PATH_ALLOWANCE * idealMm;
+  // El margen perdona imprecisiones; un rodeo claro cuenta aunque el resto haya sido directo.
+  const economy = pathMm > 0 ? clamp((100 * allowed) / Math.max(pathMm, allowed + detourMm)) : 0;
   const errorScore = clamp(100 - PENALTY * errors);
   const pauseScore = clamp(100 - PENALTY * pauses);
   const quality = 0.5 * economy + 0.3 * errorScore + 0.2 * pauseScore;

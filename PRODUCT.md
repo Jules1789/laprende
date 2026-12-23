@@ -41,12 +41,16 @@ El teléfono hace de laparoscopio sobre una caja real: se practica con pinzas y 
 Ya funciona, probado solo con cámara y pinzas simuladas:
 
 - calibración, prueba de seguimiento y Nivel 1 "Conoce tus pinzas";
-- porcentaje, estrellas, desglose y récord guardado en el teléfono.
+- porcentaje, estrellas, desglose y récord guardado en el teléfono;
+- resultado con mapa del recorrido, un solo consejo por intento y sonidos que se pueden silenciar.
 
 Reglas confirmadas:
 
 - La calidad vale 80 % y la velocidad 20 %.
 - Estrellas: 1 desde 50 %, 2 desde 70 %, 3 solo con 100 %. Incompleto no recibe estrellas.
+- Un rodeo claro siempre baja la calidad, aunque el resto del recorrido haya sido directo.
+- Tono de entrenador, con sonido y estrellas que caen una por una (elegido el 2026-12-22).
+- Verde y azul significan pinza izquierda y derecha; la interfaz no los usa para nada más.
 - La transferencia de objetos es el siguiente nivel.
 
 Límites:

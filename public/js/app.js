@@ -7,6 +7,10 @@ import { createCountdown } from './countdown.js';
 import { createLossWatch, judgeTest, MIN_FPS, MIN_DETECTION } from './tracking.js';
 import { score, LEVEL1_TARGET_MS } from './scoring.js';
 import { loadRecord, saveRecord } from './records.js';
+import { createRoute, detourExcess, findDetour } from './route.js';
+import { mapSvg } from './map.js';
+import { coach, nextGoal } from './coach.js';
+import { createSound } from './sound.js';
 import { startCamera, stopCamera, cameraErrorMessage } from './camera.js';
 import { createDemo } from './demo.js';
 
@@ -16,6 +20,7 @@ const MIN_VISIBLE = 0.8;
 const NAMES = { left: 'izquierda', right: 'derecha' };
 const LETTERS = { left: 'I', right: 'D' };
 const HANDS = ['left', 'right'];
+const MARK = '#5b2ba6'; // el violeta de styles.css
 
 const $ = (id) => document.getElementById(id);
 const view = $('view'), video = $('video');
@@ -29,6 +34,7 @@ const RECORD_KEY = demo ? 'nivel1-demo' : 'nivel1';
 const storage = (() => { try { return localStorage; } catch { return null; } })();
 
 // home | corners | tape-left | tape-right | idle | countdown | test | level | paused | result
+const sound = createSound(storage);
 let mode = 'home';
 let running = false;
 let image = null;           // último cuadro reducido
@@ -37,6 +43,7 @@ let toMm = null, toPixels = null;
 let profiles = { left: null, right: null };
 let pointer = null;         // dedo sobre la imagen, en píxeles del cuadro reducido
 let test = null, level = null, motion = null;
+let targets = [], route = null; // para el mapa del resultado; no se guarda
 let watch = null;           // pinzas que se dejaron de ver
 let lossShown = false, noticeUntil = 0;
 let countdown = null;       // { clock, then }
@@ -58,23 +65,28 @@ const notSeen = (hands) => (hands.length === 2
   ? 'No veo ninguna pinza.'
   : `No veo la pinza ${NAMES[hands[0]]} (${LETTERS[hands[0]]}).`);
 
-const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const starsHtml = (n) => `<div class="stars" role="img" aria-label="${n} de 3 estrellas">${[1, 2, 3].map((i) =>
+  `<svg viewBox="0 0 48 46" aria-hidden="true"><path class="star${i <= n ? ' on' : ''}" d="M24 3l6.4 13.6 14.6 2-10.7 10.3L37 44 24 36.6 11 44l2.7-15.1L3 18.6l14.6-2z"/></svg>`).join('')}</div>`;
 
-function showPanel({ title, text = '', stars = null, rows = [], actions }) {
+/** rows: [nombre, valor, clase]. Con `map` el panel ocupa toda la pantalla. */
+function showPanel({ title, text = '', stars = null, goal = '', isRecord = false, rows = [], map = '', actions }) {
   showPrompt('');
   $('hud').hidden = $('restart').hidden = $('count').hidden = true;
+  $('panel').className = `${map ? 'result' : ''}${stars === null ? '' : ' scored'}`;
   $('panel-title').textContent = title;
   $('panel-text').textContent = text;
-  $('panel-stars').hidden = stars === null;
-  if (stars !== null) {
-    $('panel-stars').textContent = starText(stars);
-    $('panel-stars').setAttribute('aria-label', `${stars} de 3 estrellas`);
-  }
-  $('panel-rows').replaceChildren(...rows.flatMap(([label, value, ok = true]) => {
+  $('panel-score').hidden = stars === null;
+  $('panel-stars').innerHTML = stars === null ? '' : starsHtml(stars);
+  $('panel-goal').textContent = goal;
+  $('panel-goal').classList.toggle('record', isRecord);
+  $('panel-map').hidden = !map;
+  $('panel-map').innerHTML = map && `${map}<div class="legend"><span class="left">Izquierda</span><span class="right">Derecha</span></div>`;
+  $('panel-rows').replaceChildren(...rows.flatMap(([label, value, kind = '']) => {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label;
     dd.textContent = value;
-    dd.classList.toggle('bad', !ok);
+    dt.className = kind === 'bad' ? '' : kind;
+    dd.className = kind;
     return [dt, dd];
   }));
   $('panel-actions').replaceChildren(...actions.map(([label, run], i) => {
@@ -85,13 +97,29 @@ function showPanel({ title, text = '', stars = null, rows = [], actions }) {
     return button;
   }));
   $('panel').hidden = false;
+  $('panel').scrollTop = 0;
+  $('panel-title').focus({ preventScroll: true });
 }
 
 function renderRecord() {
   const record = loadRecord(storage, RECORD_KEY);
-  $('record').textContent = record
-    ? `Tu récord: ${record.percent} % ${starText(record.stars)}`
-    : 'Todavía no tienes récord.';
+  if (record) $('record').innerHTML = `${starsHtml(record.stars)}<span>${demo ? 'Récord de la demostración' : 'Tu récord'}: ${record.percent} %</span>`;
+  else $('record').textContent = 'Todavía no tienes récord.';
+}
+
+const soundLabel = () => (sound.enabled() ? 'Silenciar sonido' : 'Activar sonido');
+function toggleSound() {
+  sound.toggle();
+  sound.unlock();
+  $('sound').textContent = soundLabel();
+}
+
+/** El mapa usa los colores de las cintas reales, oscurecidos para leerse en blanco. */
+function paintMap() {
+  for (const hand of HANDS) {
+    const { h } = profiles[hand];
+    $('panel-map').style.setProperty(`--${hand}`, `hsl(${Math.round(h)} 82% ${h > 200 && h < 330 ? 48 : 27}%)`);
+  }
 }
 
 function goHome() {
@@ -214,7 +242,7 @@ function handleTap(point) {
 
 /** Da tiempo de retomar las pinzas: para tocar la pantalla hubo que soltar una. */
 function getReady(then) {
-  countdown = { clock: createCountdown(), then };
+  countdown = { clock: createCountdown(), then, shown: null };
   mode = 'countdown';
   $('count').textContent = '';
   $('count').hidden = false;
@@ -223,7 +251,11 @@ function getReady(then) {
 
 function updateCountdown(t) {
   const left = countdown.clock.update(t);
-  $('count').textContent = left;
+  if (left !== countdown.shown) {
+    countdown.shown = left;
+    $('count').textContent = left;
+    sound.play(left > 0 ? 'tick' : 'go');
+  }
   if (left > 0) return;
   const { then } = countdown;
   countdown = null;
@@ -235,6 +267,7 @@ function updateCountdown(t) {
 // ---------- Prueba de seguimiento ----------
 
 function offerTest() {
+  paintMap();
   mode = 'idle';
   showPanel({
     title: 'Prueba de seguimiento',
@@ -266,7 +299,7 @@ function updateTest(hands, t) {
   // Hacia abajo, para que nunca se lea 95 % en rojo.
   const detected = (k) => {
     const good = visibleRatio[k] >= MIN_DETECTION;
-    return [`Pinza ${NAMES[k]} detectada`, `${Math.floor(visibleRatio[k] * 100)} %${good ? '' : ' (mínimo 95)'}`, good];
+    return [`Pinza ${NAMES[k]} detectada`, `${Math.floor(visibleRatio[k] * 100)} %${good ? '' : ' (mínimo 95)'}`, good ? '' : 'bad'];
   };
   const again = ['Repetir prueba', () => getReady(beginTest)];
   test = null;
@@ -277,7 +310,7 @@ function updateTest(hands, t) {
     rows: [
       detected('left'),
       detected('right'),
-      ['Cuadros por segundo', `${Math.floor(fps)}${verdict.slow ? ` (mínimo ${MIN_FPS})` : ''}`, !verdict.slow],
+      ['Cuadros por segundo', `${Math.floor(fps)}${verdict.slow ? ` (mínimo ${MIN_FPS})` : ''}`, verdict.slow ? 'bad' : ''],
     ],
     actions: verdict.ok
       ? [['Ir al Nivel 1', offerLevel], again, ['Recalibrar', beginCalibration]]
@@ -307,7 +340,9 @@ function offerLevel() {
 }
 
 function beginLevel() {
-  level = createLevel1(makeTargets());
+  targets = makeTargets();
+  level = createLevel1(targets);
+  route = createRoute();
   motion = createMotion();
   play();
 }
@@ -325,6 +360,7 @@ function noticeLoss(hands, t) {
   const { current } = level.state();
   const lost = current && watch.update(hands, t)[current.hand];
   if (t < noticeUntil) return;
+  if (lost && !lossShown) sound.play('lost');
   if (lost) showPrompt(notSeen([current.hand]), { bad: true });
   else if (lossShown) showPrompt('');
   lossShown = lost;
@@ -332,13 +368,18 @@ function noticeLoss(hands, t) {
 
 function updateLevel(hands, t) {
   motion.add(hands, t);
+  route.add(hands, t);
+  const { current: aimed, index } = level.state();
   const events = level.update(hands, t);
   if (events.includes('wrong-hand')) {
     const { hand } = level.state().current;
     showPrompt(`Pinza equivocada: este blanco es de la ${NAMES[hand]}.`, { bad: true, ms: 1800 });
     noticeUntil = t + 1800;
+    sound.play('wrong');
   }
   if (events.includes('hit')) {
+    route.hit(aimed, index + 1);
+    sound.play('hit');
     showPrompt('');
     noticeUntil = 0;
     watch = createLossWatch(); // da tiempo de acercar la otra pinza
@@ -359,53 +400,52 @@ function finishLevel() {
   const repeat = () => (moved ? askRecalibration() : getReady(beginLevel));
   const actions = [['Repetir', repeat], ['Recalibrar', beginCalibration], ['Inicio', goHome]];
 
+  const { lines, legs } = route.summary();
+  const map = (detour) => mapSvg({ targets, done: s.index, lines, detour });
   if (!s.finished) {
     return showPanel({
       title: 'Ejercicio incompleto',
       text: `Llegaste a ${s.index} de 10 blancos. Complétalos para recibir estrellas.`,
-      stars: 0,
+      map: map(null),
       actions,
     });
   }
+  if (s.activeVisible < MIN_VISIBLE) {
+    return showPanel({ title: 'Seguimiento insuficiente', text: voidReason(s.visibleBy), actions });
+  }
   const r = score({
     finished: true, elapsedMs: s.elapsedMs, targetMs: LEVEL1_TARGET_MS,
-    pathMm: pathMm.left + pathMm.right, idealMm: s.idealMm, errors: s.errors, pauses,
+    pathMm: pathMm.left + pathMm.right, idealMm: s.idealMm,
+    detourMm: detourExcess(legs), errors: s.errors, pauses,
   });
-  const reliable = s.activeVisible >= MIN_VISIBLE;
-  const isRecord = reliable && saveRecord(storage, RECORD_KEY, r);
+  const isRecord = saveRecord(storage, RECORD_KEY, r);
+  const detour = findDetour(legs);
+  const { text, weak, showDetour } = coach(r, detour);
+  const mark = (part) => (part === weak ? 'weak' : '');
   showPanel({
-    title: reliable ? `${r.percent} %` : 'Seguimiento insuficiente',
-    text: reliable
-      ? (isRecord ? `Nuevo récord. ${advice(r)}` : advice(r))
-      : voidReason(s.visibleBy),
-    stars: reliable ? r.stars : null,
-    rows: reliable ? [
-      ['Calidad (80 %)', `${r.quality} %`],
-      ['Economía de movimiento', `${r.parts.economy} %`],
-      ['Errores', String(s.errors)],
-      ['Veces que te trabaste', String(pauses)],
-      ['Velocidad (20 %)', `${r.speed} %`],
-      ['Tiempo', `${(s.elapsedMs / 1000).toFixed(1)} s`],
-    ] : [],
+    title: `${r.percent} %`,
+    text,
+    stars: r.stars,
+    goal: demo ? 'Demostración' : isRecord ? 'Nuevo récord' : nextGoal(r.stars),
+    isRecord: isRecord && !demo,
+    map: map(showDetour ? detour : null),
+    rows: [
+      ['Calidad', `${r.quality} %`, 'head'],
+      ['Economía de movimiento', `${r.parts.economy} %`, mark('economy')],
+      ['Errores', String(s.errors), mark('errors')],
+      ['Trabas', String(pauses), mark('pauses')],
+      ['Velocidad', `${r.speed} %`, 'head'],
+      [`Tiempo (meta: ${LEVEL1_TARGET_MS / 1000} s)`, `${Math.ceil(s.elapsedMs / 1000)} s`, mark('speed')],
+    ],
     actions,
   });
+  sound.stars(r.stars);
 }
 
 function voidReason(visibleBy) {
   const lost = HANDS.filter((k) => visibleBy[k] < MIN_VISIBLE);
   const who = lost.length === 2 ? 'Las dos pinzas se perdieron' : `La pinza ${NAMES[lost[0]]} se perdió`;
   return `${who} de vista demasiado tiempo, así que este intento no cuenta. Agrega luz o recalibra.`;
-}
-
-function advice({ percent, parts, speed }) {
-  if (percent === 100) return 'Ejercicio perfecto.';
-  const options = [
-    [parts.errors, 'Fíjate en la letra del blanco antes de mover la pinza.'],
-    [parts.economy, 'Busca el camino más directo a cada blanco.'],
-    [parts.pauses, 'Procura que el movimiento sea continuo.'],
-    [speed, 'Tu técnica va bien. Ahora gana fluidez.'],
-  ];
-  return options.reduce((a, b) => (b[0] < a[0] ? b : a))[1];
 }
 
 // ---------- Interrupciones ----------
@@ -428,7 +468,12 @@ function showPause(text) {
   showPanel({
     title: 'Ejercicio en pausa',
     text,
-    actions: [['Continuar', resume], ['Recalibrar', beginCalibration], ['Terminar', finishLevel]],
+    actions: [
+      ['Continuar', resume],
+      ['Recalibrar', beginCalibration],
+      ['Terminar', finishLevel],
+      [soundLabel(), () => { toggleSound(); showPause(text); }],
+    ],
   });
 }
 
@@ -451,6 +496,8 @@ async function resume() {
 function rotated() {
   if (!running || demo) return;
   moved = true;
+  // Aún no se ha marcado nada: basta con seguir calibrando.
+  if (mode === 'corners' && !corners.length) { moved = false; return; }
   // El resultado se conserva: es normal levantar el teléfono para leerlo.
   if (mode === 'result') return;
   askRecalibration();
@@ -542,8 +589,8 @@ function drawSheet(k) {
     ctx.lineTo(q.x * k, q.y * k);
   }
   ctx.closePath();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgb(242 193 78 / .7)';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = MARK;
   ctx.stroke();
 }
 
@@ -566,7 +613,7 @@ function drawTarget(target, hold, k) {
   ctx.stroke();
   if (hold > 0) {
     ring(HIT_RADIUS_MM + 3, hold);
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = MARK;
     ctx.stroke();
   }
   const c = applyHomography(toPixels, target);
@@ -576,17 +623,21 @@ function drawTarget(target, hold, k) {
 function drawTip(hand, p, k) {
   ctx.beginPath();
   ctx.arc(p.x * k, p.y * k, 26, 0, 2 * Math.PI);
+  // Dos trazos, para que se vea sobre papel claro y sobre fondo oscuro.
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#1c1730';
+  ctx.stroke();
   ctx.lineWidth = 4;
   ctx.strokeStyle = '#fff';
   ctx.stroke();
-  label(LETTERS[hand], p.x * k + 42, p.y * k - 28, 26);
+  label(LETTERS[hand], p.x * k + 46, p.y * k - 30, 36);
 }
 
 function drawCorners(k) {
   corners.forEach((p, i) => {
     ctx.beginPath();
     ctx.arc(p.x * k, p.y * k, 8, 0, 2 * Math.PI);
-    ctx.fillStyle = '#f2c14e';
+    ctx.fillStyle = MARK;
     ctx.fill();
     label(String(i + 1), p.x * k, p.y * k - 28, 28);
   });
@@ -606,11 +657,17 @@ function drawLoupe(k) {
   if (!demo) ctx.drawImage(video, x - half, y - half, 2 * half, 2 * half, left, 16, size, size);
   ctx.restore();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = '#f2c14e';
+  ctx.strokeStyle = MARK;
   ctx.strokeRect(left, 16, size, size);
   ctx.beginPath();
   ctx.moveTo(left + size / 2 - 20, 16 + size / 2); ctx.lineTo(left + size / 2 + 20, 16 + size / 2);
   ctx.moveTo(left + size / 2, 16 + size / 2 - 20); ctx.lineTo(left + size / 2, 16 + size / 2 + 20);
+  // Borde blanco: sin él la mira se pierde sobre la cruz negra.
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = MARK;
   ctx.stroke();
 }
 
@@ -647,7 +704,9 @@ view.addEventListener('pointerup', () => {
 view.addEventListener('pointercancel', releasePointer);
 
 $('start').addEventListener('click', start);
-$('stop').addEventListener('click', finishLevel);
+$('pause').addEventListener('click', interrupt);
+$('sound').addEventListener('click', toggleSound);
+document.addEventListener('click', sound.unlock, { capture: true });
 $('restart').addEventListener('click', beginCalibration);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) interrupt();
@@ -662,3 +721,4 @@ if (demo) {
   $('demo-link').href = location.pathname;
 }
 renderRecord();
+$('sound').textContent = soundLabel();

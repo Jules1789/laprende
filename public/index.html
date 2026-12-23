@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d2427">
+<meta name="theme-color" content="#e9edf3">
 <title>Simulador de laparoscopía</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
@@ -15,15 +15,16 @@
     <p>Usa tu teléfono como laparoscopio, con tu caja y tus pinzas.</p>
     <ol>
       <li><a href="hoja.html" target="_blank" rel="noopener">Imprime la hoja</a> y ponla en el piso de la caja.</li>
-      <li>Pon cinta verde en la punta de la pinza izquierda y azul en la derecha.</li>
-      <li>Fija el teléfono en horizontal, con las cuatro cruces a la vista y la 1 arriba a la izquierda.</li>
+      <li>Pon cinta mate en la punta de cada pinza: verde en la izquierda y azul en la derecha.</li>
+      <li>Enciende la luz de la caja y fija el teléfono en horizontal, con las cuatro cruces a la vista y la 1 arriba a la izquierda.</li>
     </ol>
   </div>
   <div class="home-side">
     <h2>Nivel 1: Conoce tus pinzas</h2>
-    <p id="record"></p>
+    <div id="record"></div>
     <button id="start" class="primary">Abrir la cámara</button>
     <a id="demo-link" class="button" href="?demo=1">Ver demostración</a>
+    <button id="sound"></button>
     <p class="note">El video se procesa en tu teléfono. No se graba ni se envía.</p>
   </div>
 </main>
@@ -32,17 +33,22 @@
   <canvas id="view" aria-label="Imagen de la cámara"></canvas>
   <div id="hud" hidden>
     <span id="hud-count"></span><span id="hud-time"></span><span id="hud-errors"></span>
-    <button id="stop">Terminar</button>
+    <button id="pause">Pausa</button>
   </div>
   <button id="restart" hidden>Empezar de nuevo</button>
   <p id="count" hidden></p>
   <p id="prompt" role="status" hidden></p>
-  <section id="panel" aria-live="polite" hidden>
-    <h2 id="panel-title"></h2>
-    <p id="panel-stars" class="stars" role="img" hidden></p>
-    <p id="panel-text"></p>
-    <dl id="panel-rows"></dl>
-    <div id="panel-actions"></div>
+  <section id="panel" aria-labelledby="panel-title" hidden>
+    <div id="panel-map" hidden></div>
+    <div id="panel-body">
+      <div id="panel-top">
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <div id="panel-score" hidden><div id="panel-stars"></div><p id="panel-goal"></p></div>
+      </div>
+      <p id="panel-text"></p>
+      <dl id="panel-rows"></dl>
+      <div id="panel-actions"></div>
+    </div>
   </section>
 </div>
 <video id="video" playsinline muted></video>

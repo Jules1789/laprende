@@ -72,6 +72,10 @@ Las metas son provisionales: se ajustan con tiempos reales de residentes e inter
 
 Antes de cada intento hay 5 segundos para retomar las pinzas. Si la pinza a la que le toca se ve en menos de 80 % de los cuadros, el intento no cuenta.
 
+Economía de movimiento: hasta 1.5 veces la línea recta vale 100 %. Un rodeo claro (más de 1.5 veces y al menos 30 mm de sobra en un tramo) siempre descuenta, aunque los demás tramos hayan sido directos.
+
+El resultado muestra el mapa del recorrido y un solo consejo, el de lo más débil. Si fue un rodeo, lo encierra en el mapa. El recorrido no se guarda: se borra al empezar otro intento o cerrar la app.
+
 Los récords se guardan en el propio teléfono.
 
 ## Privacidad

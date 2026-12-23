@@ -30,7 +30,7 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que sigam
 2. Toca **Abrir la cámara** y acepta el permiso.
 3. Toca las cruces 1, 2, 3 y 4, y luego el centro de cada cinta.
 4. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
-5. Juega el Nivel 1 tres veces.
+5. Sube el volumen y juega el Nivel 1 tres veces. En una, da un rodeo a propósito para ver si el mapa lo señala.
 
 ## Anota
 
@@ -42,6 +42,8 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que sigam
 | Pinza derecha detectada | 95 % o más | |
 | ¿El retraso de la imagen estorba? | No | |
 | ¿Contó errores que no cometiste? | No | |
+| ¿El mapa se parece a lo que hiciste? | Sí | |
+| ¿Se oyen bien los sonidos? | Sí | |
 | Tiempo de cada intento | Para ajustar la meta de 30 s | |
 
 ## Si algo falla

@@ -60,3 +60,10 @@ test('el desglose no muestra 100 si faltó algo', () => {
   assert.equal(r.percent, 99);
   assert.equal(r.speed, 99);
 });
+test('los tramos buenos no compensan un rodeo', () => {
+  const r = score({ ...base, pathMm: 1200, detourMm: 300 });
+  assert.equal(r.parts.economy, 83); // 1500 / (1500 + 300)
+  assert.ok(r.percent < 100); assert.equal(r.stars, 2);
+});
+test('el rodeo no se cobra dos veces', () =>
+  assert.equal(score({ ...base, pathMm: 3000, detourMm: 300 }).parts.economy, 50));
