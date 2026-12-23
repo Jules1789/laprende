@@ -1,4 +1,4 @@
-# Laprende
+# <img src="docs/logo/laprende-violeta.svg" alt="Laprende" height="64">
 
 Simulador de laparoscopía.
 

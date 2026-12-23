@@ -12,3 +12,8 @@ test('no sale de public', () => {
     assert.equal(resolveFile(url), null, url);
   }
 });
+test('sirve el logotipo, los íconos y el manifiesto', () => {
+  for (const f of ['marca/logo.svg', 'marca/icono-180.png', 'app.webmanifest']) {
+    assert.equal(path.basename(resolveFile(`/${f}`) ?? ''), path.basename(f));
+  }
+});

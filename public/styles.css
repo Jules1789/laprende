@@ -23,6 +23,7 @@ body { background: var(--ground); color: var(--ink); font: 16px/1.5 system-ui, s
 h1, h2 { line-height: 1.15; margin: 0; text-wrap: balance; }
 h1 { font-size: 2.25rem; letter-spacing: -.02em; }
 h2 { font-size: 1.25rem; }
+.logo { display: block; width: auto; height: 60px; max-width: 100%; }
 p { margin: 0; }
 a { color: var(--mark); text-underline-offset: .15em; }
 button, .button {

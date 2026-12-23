@@ -73,6 +73,7 @@ Por decidir:
 ## Brand Commitments
 
 - Se llama **Laprende** (lap + aprende; elegido el 2026-12-22), con la descripción "Simulador de laparoscopía". Falta revisar la marca en el IMPI.
+- Logotipo: la caja con dos pinzas que forman la L. Archivos y reglas en `docs/logo/LEEME.md`.
 - No se anuncia como inteligencia artificial: reconoce colores y califica con reglas fijas.
 - Idioma: español.
 
