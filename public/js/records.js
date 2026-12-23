@@ -20,3 +20,7 @@ export function saveRecord(storage, level, { percent, stars }) {
     return false;
   }
 }
+
+export function clearRecord(storage, level) {
+  try { storage.removeItem(key(level)); } catch { /* sin almacenamiento no hay nada que borrar */ }
+}

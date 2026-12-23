@@ -56,6 +56,41 @@ button:disabled { opacity: .6; cursor: default; }
 #record .stars svg { width: 26px; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 
+.pair { display: flex; gap: 8px; }
+.pair button { flex: 1; padding: 0 10px; }
+
+/* ---------- Mi avance ---------- */
+#progress {
+  max-width: 960px; margin: 0 auto; display: grid; gap: 12px;
+  padding: 16px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
+}
+#progress header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#progress h1 { font-size: 1.75rem; outline: none; }
+#progress h2 { font-size: 1rem; }
+.progress-grid { display: grid; gap: 24px; }
+.progress-grid section { min-width: 0; }
+#progress-text { font-size: 1.125rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+#chart-detail { color: var(--soft); font-variant-numeric: tabular-nums; }
+#chart { margin-top: 4px; touch-action: pan-y; border-radius: 6px; }
+#chart:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#chart svg { display: block; max-width: 100%; height: auto; }
+#chart text { font-size: 12.5px; fill: var(--soft); }
+.base { stroke: var(--line); }
+.goal { stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.trend { fill: none; stroke: var(--mark); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.point { fill: var(--mark); stroke: var(--ground); stroke-width: 2; }
+#progress table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#progress th, #progress td { padding: 4px 0 4px 12px; text-align: right; border-top: 1px solid var(--line); }
+#progress thead th { white-space: nowrap; border-top: 0; font-size: .875rem; color: var(--soft); }
+#progress th:first-child { padding-left: 0; text-align: left; font-weight: 400; }
+.compare { margin: 8px 0 14px; line-height: 1.25; }
+.compare td:nth-child(2) { font-weight: 700; }
+#share { width: 100%; }
+summary { min-height: 44px; display: flex; align-items: center; color: var(--mark); font-weight: 700; cursor: pointer; }
+.scroll { overflow-x: auto; white-space: nowrap; }
+#erase { margin-top: 12px; }
+@media (min-width: 640px) { .progress-grid { grid-template-columns: 1.35fr 1fr; gap: 32px; } }
+
 /* ---------- Imagen de la cámara ---------- */
 #stage { position: fixed; inset: 0; background: #000; }
 #view { width: 100%; height: 100%; object-fit: contain; display: block; touch-action: none; }

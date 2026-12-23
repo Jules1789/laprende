@@ -7,6 +7,8 @@ import { createCountdown } from './countdown.js';
 import { createLossWatch, judgeTest, MIN_FPS, MIN_DETECTION } from './tracking.js';
 import { score, LEVEL1_TARGET_MS } from './scoring.js';
 import { loadRecord, saveRecord } from './records.js';
+import { addAttempt } from './history.js';
+import { createProgressScreen } from './progress.js';
 import { createRoute, detourExcess, findDetour } from './route.js';
 import { mapSvg } from './map.js';
 import { coach, nextGoal } from './coach.js';
@@ -101,13 +103,16 @@ function showPanel({ title, text = '', stars = null, goal = '', isRecord = false
   $('panel-title').focus({ preventScroll: true });
 }
 
+const progressScreen = createProgressScreen({ storage, level: RECORD_KEY, demo: Boolean(demo), onClose: goHome });
+
 function renderRecord() {
   const record = loadRecord(storage, RECORD_KEY);
   if (record) $('record').innerHTML = `${starsHtml(record.stars)}<span>${demo ? 'Récord de la demostración' : 'Tu récord'}: ${record.percent} %</span>`;
   else $('record').textContent = 'Todavía no tienes récord.';
+  $('progress-open').hidden = !progressScreen.available();
 }
 
-const soundLabel = () => (sound.enabled() ? 'Silenciar sonido' : 'Activar sonido');
+const soundLabel = () => (sound.enabled() ? 'Quitar sonido' : 'Poner sonido');
 function toggleSound() {
   sound.toggle();
   sound.unlock();
@@ -126,7 +131,7 @@ function goHome() {
   running = false;
   mode = 'home';
   stopCamera(video);
-  $('stage').hidden = true;
+  $('stage').hidden = $('progress').hidden = true;
   $('home').hidden = false;
   renderRecord();
 }
@@ -419,6 +424,10 @@ function finishLevel() {
     detourMm: detourExcess(legs), errors: s.errors, pauses,
   });
   const isRecord = saveRecord(storage, RECORD_KEY, r);
+  addAttempt(storage, RECORD_KEY, {
+    at: Date.now(), percent: r.percent, stars: r.stars, quality: r.quality, economy: r.parts.economy,
+    errors: s.errors, pauses, seconds: Math.ceil(s.elapsedMs / 1000),
+  });
   const detour = findDetour(legs);
   const { text, weak, showDetour } = coach(r, detour);
   const mark = (part) => (part === weak ? 'weak' : '');
@@ -704,6 +713,7 @@ view.addEventListener('pointerup', () => {
 view.addEventListener('pointercancel', releasePointer);
 
 $('start').addEventListener('click', start);
+$('progress-open').addEventListener('click', progressScreen.open);
 $('pause').addEventListener('click', interrupt);
 $('sound').addEventListener('click', toggleSound);
 document.addEventListener('click', sound.unlock, { capture: true });

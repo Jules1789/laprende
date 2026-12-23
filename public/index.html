@@ -24,9 +24,38 @@
     <div id="record"></div>
     <button id="start" class="primary">Abrir la cámara</button>
     <a id="demo-link" class="button" href="?demo=1">Ver demostración</a>
-    <button id="sound"></button>
+    <div class="pair"><button id="progress-open" hidden>Mi avance</button><button id="sound"></button></div>
     <p class="note">El video se procesa en tu teléfono. No se graba ni se envía.</p>
   </div>
+</main>
+
+<main id="progress" hidden>
+  <header>
+    <h1 id="progress-title" tabindex="-1">Mi avance</h1>
+    <button id="progress-close">Volver</button>
+  </header>
+  <div class="progress-grid">
+    <section aria-labelledby="chart-title">
+      <h2 id="chart-title">Nivel 1: resultado de cada intento</h2>
+      <p id="chart-detail" aria-live="polite"></p>
+      <div id="chart" tabindex="0" role="group" aria-label="Gráfica. Usa las flechas para recorrer los intentos."></div>
+    </section>
+    <section>
+      <p id="progress-text"></p>
+      <table class="compare"><thead id="compare-head"></thead><tbody id="compare-body"></tbody></table>
+      <button id="share" class="primary">Compartir resumen</button>
+      <p id="share-status" class="note" role="status"></p>
+    </section>
+  </div>
+  <details>
+    <summary id="attempts-title"></summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Intento</th><th>Fecha</th><th>Resultado</th><th>Economía</th><th>Errores</th><th>Trabas</th><th>Tiempo</th></tr></thead>
+      <tbody id="attempts-body"></tbody>
+    </table></div>
+    <p class="note">Se guardan los últimos 300, solo en este teléfono. Si borras los datos del navegador, se pierden.</p>
+    <button id="erase">Borrar mi historial</button>
+  </details>
 </main>
 
 <div id="stage" hidden>

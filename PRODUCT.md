@@ -42,6 +42,7 @@ Ya funciona, probado solo con cámara y pinzas simuladas:
 
 - calibración, prueba de seguimiento y Nivel 1 "Conoce tus pinzas";
 - porcentaje, estrellas, desglose y récord guardado en el teléfono;
+- historial de intentos en el teléfono, comparación de los últimos con los anteriores y resumen para compartir;
 - resultado con mapa del recorrido, un solo consejo por intento y sonidos que se pueden silenciar.
 
 Reglas confirmadas:
@@ -65,8 +66,7 @@ Distribución: gratis y abierto, desde un enlace.
 
 Por decidir:
 
-- dónde se publicará (hoy solo corre desde la computadora);
-- cómo verá el médico supervisor el avance de cada quien, ya que los récords viven en cada teléfono y no hay cuentas;
+- si el resumen que comparte cada persona le basta al médico supervisor, ya que no hay cuentas;
 - la meta de 30 segundos del Nivel 1, provisional hasta tener tiempos reales;
 - los lentes Meta, posible segunda etapa.
 
