@@ -56,7 +56,7 @@ El usuario eligió el teléfono por costo y disponibilidad.
 
 **Nivel 1, Conoce tus pinzas [propuesta].** Tocar con la pinza indicada blancos dibujados sobre la hoja. Enseña el movimiento invertido y qué mano es cuál.
 
-**Nivel 2, Transferencia.** Tomar cada objeto real con una pinza, pasarlo en el aire a la otra y dejarlo en la zona contraria; luego de regreso. Al ser objetos reales, la profundidad se practica de verdad.
+**Nivel 2, Transferencia.** Tomar cada objeto real con una pinza, pasarlo en el aire a la otra y dejarlo en la zona contraria; luego de regreso. Al ser objetos reales, la profundidad se practica de verdad. Reglas propuestas: `2026-12-22-nivel-2-transferencia-design.md`.
 
 **Después:** trayectorias, coordinación bimanual, identificación de estructuras, corte y sutura.
 
