@@ -1,36 +1,41 @@
 # Prueba en la caja real
 
-Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que sigamos con la transferencia de objetos.
+Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que construyamos el nivel 2, la transferencia de objetos.
 
 ## Necesitas
 
 - Caja de entrenamiento, dos pinzas y luz dentro de la caja.
 - Teléfono y un soporte que lo mantenga fijo.
 - Cinta verde y cinta azul, mate de preferencia: la brillante refleja la luz.
-- La computadora y el teléfono en la misma red wifi.
+- Seis aros o ligas gruesas rojos o naranjas, todos del mismo color, para el video del nivel 2.
+- Internet en el teléfono.
 
 ## Preparación
 
-1. En la computadora, abre una terminal en la carpeta del proyecto y ejecuta:
-
-   ```powershell
-   npm start
-   ```
-
-   Si Windows pregunta, permite el acceso en redes privadas. Deja la terminal abierta.
-2. Aparecerá una dirección que empieza con `https://`. Si salen varias, prueba una por una.
-3. Imprime `public/hoja.html` al 100 %, en carta horizontal. Entre las cruces 1 y 2 debe haber 200 mm.
-4. Pon la hoja en el piso de la caja, con la cruz 1 arriba a la izquierda según la imagen del teléfono.
-5. Rodea con cinta verde la pinza izquierda y con azul la derecha, lo más cerca posible de la punta sin estorbar la mandíbula. Un ancho de 1 cm es buen inicio.
-6. Fija el teléfono en horizontal. Las cuatro cruces deben verse completas.
+1. Imprime https://jules1789.github.io/laprende/hoja.html al 100 %, en carta horizontal. Entre las cruces 1 y 2 debe haber 200 mm.
+2. Pon la hoja en el piso de la caja, con la cruz 1 arriba a la izquierda según la imagen del teléfono.
+3. Rodea con cinta verde la pinza izquierda y con azul la derecha, lo más cerca posible de la punta sin estorbar la mandíbula. Un ancho de 1 cm es buen inicio.
+4. Fija el teléfono en horizontal. Las cuatro cruces deben verse completas.
 
 ## Prueba
 
-1. Abre la dirección en el teléfono. El navegador avisará que la conexión no es privada, porque el certificado lo creó tu propia computadora. Entra a los detalles y elige continuar.
+1. En el teléfono, abre https://jules1789.github.io/laprende/
 2. Toca **Abrir la cámara** y acepta el permiso.
 3. Toca las cruces 1, 2, 3 y 4, y luego el centro de cada cinta.
 4. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
 5. Sube el volumen y juega el Nivel 1 tres veces. En una, da un rodeo a propósito para ver si el mapa lo señala.
+
+## Video para el nivel 2
+
+La app todavía no reconoce los aros. Este video sirve para comprobar si puede distinguirlos.
+
+1. Sin mover el teléfono ni la luz, cierra la app y abre la cámara normal. Graba en horizontal, con las cuatro cruces a la vista.
+2. Pon tres aros a la izquierda y tres a la derecha, sin que se toquen. Déjalos quietos 5 segundos.
+3. Pasa tres aros de la izquierda a la derecha, cambiándolos de pinza en el aire.
+4. Haz a propósito un error de cada tipo: deja caer un aro, lleva otro sin pasarlo y suelta otro lejos de su lugar.
+5. Con uno o dos minutos basta. Que solo se vea la caja: ni personas ni datos de pacientes.
+
+Guarda el video en la computadora, fuera de la carpeta del proyecto, porque esa carpeta se publica en internet.
 
 ## Anota
 
@@ -44,6 +49,7 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que sigam
 | ¿Contó errores que no cometiste? | No | |
 | ¿El mapa se parece a lo que hiciste? | Sí | |
 | ¿Se oyen bien los sonidos? | Sí | |
+| ¿Los aros se distinguen bien a simple vista en el video? | Sí | |
 | Tiempo de cada intento | Para ajustar la meta de 30 s | |
 
 ## Si algo falla

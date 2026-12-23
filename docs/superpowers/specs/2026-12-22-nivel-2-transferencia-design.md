@@ -1,7 +1,7 @@
 # Nivel 2, Transferencia: reglas
 
-Fecha: 2026-12-22. Estado: **por aprobar**. No se construye hasta probar el seguimiento en una caja real.
-Lo marcado **[usuario]** lo decidió el usuario; lo demás son propuestas de Claude y se pueden corregir.
+Fecha: 2026-12-22. Estado: **aprobado por el usuario**. No se construye hasta probar el seguimiento en una caja real.
+Lo marcado **[usuario]** lo decidió el usuario; lo demás lo propuso Claude y el usuario lo aprobó.
 
 ## Intención
 
