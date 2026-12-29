@@ -4,7 +4,7 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que const
 
 ## Necesitas
 
-- Caja de entrenamiento, dos pinzas y luz dentro de la caja.
+- Caja de entrenamiento, dos pinzas y luz dentro de la caja, o el flash del teléfono (botón **Flash**, antes de escanear).
 - Teléfono y un soporte que lo mantenga fijo.
 - Seis aros o ligas gruesas rojos o naranjas, todos del mismo color, para el video del nivel 2.
 - Internet en el teléfono.

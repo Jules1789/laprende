@@ -14,7 +14,9 @@ import { createRoute, detourExcess, findDetour } from './route.js';
 import { mapSvg } from './map.js';
 import { coach, nextGoal } from './coach.js';
 import { createSound } from './sound.js';
-import { startCamera, stopCamera, cameraErrorMessage } from './camera.js';
+import { startCamera, stopCamera, setTorch, cameraErrorMessage } from './camera.js';
+import { createFullscreen } from './fullscreen.js';
+import { setupInstall } from './install.js';
 import { createDemo } from './demo.js';
 
 const ANALYSIS_WIDTH = 320;
@@ -40,6 +42,7 @@ const storage = (() => { try { return localStorage; } catch { return null; } })(
 
 // home | corners | scan | idle | countdown | test | level | paused | result
 const sound = createSound(storage);
+const fullscreen = createFullscreen(document, screen);
 let mode = 'home';
 let running = false;
 let gray = null;            // último cuadro reducido, en grises
@@ -57,6 +60,8 @@ let lossShown = false, noticeUntil = 0;
 let countdown = null;       // { clock, then }
 let moved = false;          // el teléfono giró y la calibración ya no sirve
 let promptTimer = 0;
+let torch = false;          // el flash se pidió encendido
+let relit = false;          // cambió la luz: hay que volver a aprender las cruces
 
 // ---------- Interfaz ----------
 
@@ -79,7 +84,7 @@ const starsHtml = (n) => `<div class="stars" role="img" aria-label="${n} de 3 es
 /** rows: [nombre, valor, clase]. Con `map` el panel ocupa toda la pantalla. */
 function showPanel({ title, text = '', stars = null, goal = '', isRecord = false, rows = [], map = '', actions }) {
   showPrompt('');
-  $('hud').hidden = $('restart').hidden = $('count').hidden = true;
+  $('hud').hidden = $('tools').hidden = $('count').hidden = true;
   $('panel').className = `${map ? 'result' : ''}${stars === null ? '' : ' scored'}`;
   $('panel-title').textContent = title;
   $('panel-text').textContent = text;
@@ -129,6 +134,9 @@ function goHome() {
   running = false;
   mode = 'home';
   stopCamera(video);
+  torch = false;
+  renderTorch();
+  fullscreen.exit();
   $('stage').hidden = $('progress').hidden = true;
   $('home').hidden = false;
   renderRecord();
@@ -141,12 +149,14 @@ async function start() {
   $('home').hidden = true;
   $('stage').hidden = false;
   $('panel').hidden = true;
+  fullscreen.enter(); // antes de esperar la cámara: después ya no cuenta como toque
   try {
     if (!demo) {
       await startCamera(video);
       const [track] = video.srcObject.getVideoTracks();
       track.addEventListener('mute', interrupt);
       track.addEventListener('ended', cameraLost);
+      if (torch) await relightTorch();
     }
     keepAwake();
     running = true;
@@ -186,11 +196,13 @@ function beginCalibration() {
   level = test = countdown = null;
   moved = false;
   $('hud').hidden = $('count').hidden = true;
-  $('restart').hidden = false;
+  $('tools').hidden = false;
   mode = 'corners';
   if (demo) return calibrateDemo();
-  showPrompt('Toca la cruz 1. Puedes deslizar el dedo para afinar.');
+  askCorner();
 }
+
+const askCorner = () => showPrompt(corners.length ? `Toca la cruz ${corners.length + 1}.` : 'Toca la cruz 1. Puedes deslizar el dedo para afinar.');
 
 function calibrateDemo() {
   draw(performance.now());
@@ -210,7 +222,7 @@ function setCorners(points) {
 
 function handleTap(point) {
   corners.push(point);
-  if (corners.length < 4) return showPrompt(`Toca la cruz ${corners.length + 1}.`);
+  if (corners.length < 4) return askCorner();
   if (!setCorners(corners)) {
     corners = [];
     return showPrompt('No reconocí la hoja. Toca las cruces en orden: 1, 2, 3 y 4. La 1 debe verse arriba a la izquierda.', { bad: true });
@@ -219,23 +231,67 @@ function handleTap(point) {
   offerScan();
 }
 
+// ---------- Flash y pantalla completa ----------
+
+const NO_TORCH = 'Este navegador no deja encender el flash. Ilumina la caja con una lámpara.';
+
+function renderTorch() {
+  $('torch').setAttribute('aria-pressed', torch);
+  $('torch').setAttribute('aria-label', torch ? 'Apagar flash' : 'Encender flash');
+}
+
+/** Devuelve false si no se pudo. Con otra luz, lo aprendido de la caja ya no sirve. */
+async function toggleTorch() {
+  if (!await setTorch(video, !torch)) return false;
+  torch = !torch;
+  relit = true;
+  renderTorch();
+  return true;
+}
+
+/** La cámara apaga el flash al cerrarse o al salir de la app. */
+async function relightTorch() {
+  torch = await setTorch(video, true);
+  renderTorch();
+}
+
+async function torchButton() {
+  const done = await toggleTorch();
+  if (mode === 'scan') return offerScan(done ? undefined : NO_TORCH);
+  if (mode !== 'corners' || done) return;
+  showPrompt(NO_TORCH, { bad: true });
+  promptTimer = setTimeout(() => { if (mode === 'corners') askCorner(); }, 4000);
+}
+
+function renderFullscreen() {
+  $('full').hidden = !fullscreen.offered();
+}
+
 // ---------- Escaneo de las pinzas ----------
 
-function offerScan() {
+const SCAN_INTRO = 'La app va a aprender cómo se ve la caja vacía y luego cada pinza. Saca las dos pinzas y no muevas el teléfono. Después sigue las indicaciones, sin tocar la pantalla.';
+
+function offerScan(text = SCAN_INTRO) {
   mode = 'idle';
   scan = tracker = null;
   showPanel({
     title: 'Escanea tus pinzas',
-    text: 'La app va a aprender cómo se ve la caja vacía y luego cada pinza. Saca las dos pinzas y no muevas el teléfono. Después sigue las indicaciones, sin tocar la pantalla.',
-    actions: [['Empezar escaneo', () => getReady(beginScan, 'Saca las dos pinzas de la caja.')], ['Marcar de nuevo las cruces', beginCalibration]],
+    text,
+    actions: [
+      ['Empezar escaneo', () => getReady(beginScan, 'Saca las dos pinzas de la caja.')],
+      ...(demo ? [] : [[torch ? 'Apagar flash' : 'Encender flash', async () => offerScan(await toggleTorch() ? undefined : NO_TORCH)]]),
+      ['Marcar de nuevo las cruces', beginCalibration],
+    ],
   });
 }
 
 function beginScan() {
+  if (relit) sheet = createSheetTracker(gray, small.width, small.height, corners);
+  relit = false;
   scan = createScan(small.width, small.height);
   scanStep = 'empty';
   unseenSince = pairSince = null;
-  $('restart').hidden = false;
+  $('tools').hidden = false;
   mode = 'scan';
 }
 
@@ -298,7 +354,7 @@ function offerTest() {
   showPanel({
     title: 'Prueba de seguimiento',
     text: 'Durante 10 segundos, mueve las dos pinzas sobre la hoja sin sacarlas de la imagen.',
-    actions: [['Empezar prueba', () => getReady(beginTest)], ['Escanear otra vez', offerScan]],
+    actions: [['Empezar prueba', () => getReady(beginTest)], ['Escanear otra vez', () => offerScan()]],
   });
 }
 
@@ -340,7 +396,7 @@ function updateTest(hands, t) {
     ],
     actions: verdict.ok
       ? [['Ir al Nivel 1', offerLevel], again, ['Recalibrar', beginCalibration]]
-      : [again, ['Escanear otra vez', offerScan], ['Jugar de todos modos', offerLevel]],
+      : [again, ['Escanear otra vez', () => offerScan()], ['Jugar de todos modos', offerLevel]],
   });
 }
 
@@ -505,6 +561,7 @@ function showPause(text) {
       ['Recalibrar', beginCalibration],
       ['Terminar', finishLevel],
       [soundLabel(), () => { toggleSound(); showPause(text); }],
+      ...(fullscreen.offered() ? [['Pantalla completa', async () => { await fullscreen.enter(); showPause(text); }]] : []),
     ],
   });
 }
@@ -514,6 +571,7 @@ async function resume() {
     // Tras una llamada el video puede quedar detenido o la cámara seguir ocupada.
     const paused = level;
     try { await video.play(); } catch { /* se comprueba abajo */ }
+    if (torch) await relightTorch();
     if (level !== paused || mode !== 'paused') return;
     if (video.paused || video.srcObject?.getVideoTracks()[0]?.muted) {
       return showPause('La cámara sigue detenida. Espera a que se libere y vuelve a continuar.');
@@ -727,13 +785,13 @@ function toImage(event) {
 const calibrating = () => mode === 'corners';
 function releasePointer() {
   pointer = null;
-  $('restart').hidden = !calibrating();
+  $('tools').hidden = !calibrating();
 }
 view.addEventListener('pointerdown', (e) => {
   if (!calibrating()) return;
   view.setPointerCapture(e.pointerId);
   pointer = toImage(e);
-  $('restart').hidden = Boolean(pointer); // despeja la imagen mientras se apunta
+  $('tools').hidden = Boolean(pointer); // despeja la imagen mientras se apunta
 });
 view.addEventListener('pointermove', (e) => { if (pointer) pointer = toImage(e) ?? pointer; });
 view.addEventListener('pointerup', () => {
@@ -749,13 +807,23 @@ $('pause').addEventListener('click', interrupt);
 $('sound').addEventListener('click', toggleSound);
 document.addEventListener('click', sound.unlock, { capture: true });
 $('restart').addEventListener('click', beginCalibration);
+$('torch').addEventListener('click', torchButton);
+$('full').addEventListener('click', fullscreen.enter);
+document.addEventListener('fullscreenchange', renderFullscreen);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) interrupt();
-  else if (running) keepAwake();
+  else if (running) {
+    keepAwake();
+    if (torch) relightTorch();
+  }
 });
 matchMedia('(orientation: portrait)').addEventListener('change', rotated);
 screen.orientation?.addEventListener?.('change', rotated); // también el giro de 180°
 
+$('torch').hidden = Boolean(demo);
+renderTorch();
+renderFullscreen();
+setupInstall($('install'), $('install-help'));
 if (demo) {
   $('start').textContent = 'Iniciar demostración';
   $('demo-link').textContent = 'Usar la cámara';

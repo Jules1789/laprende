@@ -17,7 +17,7 @@ Tras unas semanas de práctica deberían:
 
 ## Objetivos
 
-1. Página web que se abre en el teléfono sin instalar nada. La cámara trasera hace de laparoscopio y la imagen se puede pasar a una tele o monitor.
+1. Página web que se abre en el teléfono sin instalar nada. También se puede instalar desde el navegador (2026-12-29): abre a pantalla completa y funciona sin internet. La cámara trasera hace de laparoscopio y la imagen se puede pasar a una tele o monitor.
 2. Primeros ejercicios: conocer las pinzas y transferencia de objetos.
 3. Resultado por velocidad y calidad, con porcentaje y de 1 a 3 estrellas.
 4. Niveles, récords y progreso.
@@ -55,6 +55,10 @@ El usuario eligió el teléfono por costo y disponibilidad.
 ### Tamaño de la hoja
 
 Se elige al imprimir, de 10 a 20 cm entre las cruces 1 y 2; la inicial es de 14 cm (cambio del 2026-12-29, pedido por el usuario: la de 20 no cabía bien y los endotrainers varían). Toda la hoja se escala junta, así que la app no pregunta el tamaño. Los blancos y las medidas en mm de este documento corresponden a la hoja de 20 cm y se reducen en proporción.
+
+### Flash y pantalla completa
+
+Al abrir la cámara la app pide pantalla completa y se fija en horizontal. El flash se enciende antes de escanear: al cambiar la luz, el escaneo empieza de nuevo. Si el navegador no permite alguna de las dos cosas, la app sigue funcionando.
 
 ### Reconocimiento sin marcas
 

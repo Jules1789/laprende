@@ -25,6 +25,19 @@ export async function startCamera(video) {
   await video.play();
 }
 
+/** Enciende o apaga el flash. false: este teléfono o navegador no lo permite. */
+export async function setTorch(video, on) {
+  const [track] = video.srcObject?.getVideoTracks() ?? [];
+  // Según la versión del navegador, `torch` es un sí o no, o la lista de lo que admite.
+  if (![track?.getCapabilities?.().torch].flat().includes(true)) return false;
+  try {
+    await track.applyConstraints({ advanced: [{ torch: on }] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function stopCamera(video) {
   video.srcObject?.getTracks().forEach((track) => track.stop());
   video.srcObject = null;

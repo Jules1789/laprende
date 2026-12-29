@@ -8,6 +8,9 @@
 <meta name="description" content="Practica laparoscopía en realidad aumentada con tu teléfono, tu caja de entrenamiento y tus pinzas.">
 <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="marca/icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laprende">
 <link rel="manifest" href="app.webmanifest">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -26,9 +29,9 @@
     <h2>Nivel 1: Conoce tus pinzas</h2>
     <div id="record"></div>
     <button id="start" class="primary">Abrir la cámara</button>
-    <a id="demo-link" class="button" href="?demo=1">Ver demostración</a>
+    <div class="pair"><a id="demo-link" class="button" href="?demo=1">Demostración</a><button id="install">Instalar</button></div>
     <div class="pair"><button id="progress-open" hidden>Mi avance</button><button id="sound"></button></div>
-    <p class="note">El video se procesa en tu teléfono. No se graba ni se envía.</p>
+    <p id="install-help" class="note" role="status">El video se procesa en tu teléfono. No se graba ni se envía.</p>
   </div>
 </main>
 
@@ -67,7 +70,13 @@
     <span id="hud-count"></span><span id="hud-time"></span><span id="hud-errors"></span>
     <button id="pause">Pausa</button>
   </div>
-  <button id="restart" hidden>Empezar de nuevo</button>
+  <div id="tools" hidden>
+    <button id="restart">Empezar de nuevo</button>
+    <div id="side">
+      <button id="torch" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg>Flash</button>
+      <button id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Pantalla</button>
+    </div>
+  </div>
   <p id="count" hidden></p>
   <p id="prompt" role="status" hidden></p>
   <section id="panel" aria-labelledby="panel-title" hidden>

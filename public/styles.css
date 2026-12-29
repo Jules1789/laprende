@@ -58,7 +58,7 @@ button:disabled { opacity: .6; cursor: default; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 
 .pair { display: flex; gap: 8px; }
-.pair button { flex: 1; padding: 0 10px; }
+.pair > * { flex: 1; padding: 0 10px; white-space: nowrap; }
 
 /* ---------- Mi avance ---------- */
 #progress {
@@ -104,7 +104,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   pointer-events: none;
 }
 #hud span { background: var(--paper); padding: 5px 12px; border-radius: 6px; font-size: 1.125rem; font-weight: 700; }
-#hud button, #restart { background: var(--paper); }
+#hud button, #tools button { background: var(--paper); }
 #hud button { margin-left: auto; pointer-events: auto; }
 #prompt {
   position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%;
@@ -117,6 +117,15 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   /* Entre las cruces 1 y 2: en una esquina taparía una cruz o la lupa. */
   position: absolute; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
 }
+/* En la orilla izquierda, a media altura: ahí no hay cruces y suele quedar una franja negra. */
+#side {
+  position: absolute; left: max(6px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%);
+  display: grid; gap: 8px;
+}
+#side button { flex-direction: column; gap: 2px; width: 68px; min-height: 60px; padding: 0; font-size: .8125rem; line-height: 1.2; }
+#side svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#side [aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: #fff; }
+#side [aria-pressed="true"] svg { fill: currentColor; }
 #count {
   position: absolute; inset: 0; margin: auto; width: 136px; height: 136px; border-radius: 50%;
   display: grid; place-content: center; pointer-events: none;

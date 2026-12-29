@@ -2,9 +2,12 @@
   "name": "Laprende: simulador de laparoscopía",
   "short_name": "Laprende",
   "lang": "es",
+  "id": "./",
+  "description": "Practica laparoscopía en realidad aumentada con tu teléfono, tu endotrainer y tus pinzas.",
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "background_color": "#e9edf3",
   "theme_color": "#e9edf3",
   "icons": [
