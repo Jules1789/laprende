@@ -32,3 +32,7 @@ test('dice qué falta para la siguiente estrella', () => {
   assert.equal(nextGoal(2), '3 estrellas con 100 %');
   assert.equal(nextGoal(3), '');
 });
+test('en el nivel 2 habla de aros y pases', () => {
+  assert.equal(coach(r({ economy: 60 }), rodeo, 2).text, 'El aro dio un rodeo en el pase 6. La próxima vez, llévalo directo.');
+  assert.match(coach(r({ errors: 40 }), null, 2).text, /aro/);
+});

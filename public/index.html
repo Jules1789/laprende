@@ -26,8 +26,8 @@
     </ol>
   </div>
   <div class="home-side">
-    <h2>Nivel 1: Conoce tus pinzas</h2>
-    <div id="record"></div>
+    <h2>Niveles</h2>
+    <ul id="records"></ul>
     <button id="start" class="primary">Abrir la cámara</button>
     <div class="pair"><a id="demo-link" class="button" href="?demo=1">Demostración</a><button id="install">Instalar</button></div>
     <div class="pair"><button id="progress-open" hidden>Mi avance</button><button id="sound"></button></div>
@@ -38,11 +38,12 @@
 <main id="progress" hidden>
   <header>
     <h1 id="progress-title" tabindex="-1">Mi avance</h1>
+    <div id="progress-levels" class="pair" role="group" aria-label="Nivel"></div>
     <button id="progress-close">Volver</button>
   </header>
   <div class="progress-grid">
     <section aria-labelledby="chart-title">
-      <h2 id="chart-title">Nivel 1: resultado de cada intento</h2>
+      <h2 id="chart-title"></h2>
       <p id="chart-detail" aria-live="polite"></p>
       <div id="chart" tabindex="0" role="group" aria-label="Gráfica. Usa las flechas para recorrer los intentos."></div>
     </section>

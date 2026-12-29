@@ -1,12 +1,12 @@
 # Prueba en la caja real
 
-Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que construyamos el nivel 2, la transferencia de objetos.
+Objetivo: saber si el teléfono sigue bien tus pinzas y los aros del nivel 2.
 
 ## Necesitas
 
 - Caja de entrenamiento, dos pinzas y luz dentro de la caja, o el flash del teléfono (botón **Flash**, antes de escanear).
 - Teléfono y un soporte que lo mantenga fijo.
-- Seis aros o ligas gruesas rojos o naranjas, todos del mismo color, para el video del nivel 2.
+- Seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. En hojas chicas, los más chicos: deben caber en los círculos que dibuja la app.
 - Internet en el teléfono.
 
 ## Preparación
@@ -25,17 +25,14 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que const
 5. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
 6. Sube el volumen y juega el Nivel 1 tres veces. En una, da un rodeo a propósito para ver si el mapa lo señala.
 
-## Video para el nivel 2
+## Nivel 2, con aros reales
 
-La app todavía no reconoce los aros. Este video sirve para comprobar si puede distinguirlos.
+1. Al terminar el Nivel 1, toca **Siguiente nivel** y luego **Acomodar los aros**.
+2. Pon un aro en cada círculo verde y toca uno en la pantalla. Cuando los seis lleven un segundo en su lugar, empieza la cuenta.
+3. Pasa los seis a la derecha y regrésalos.
+4. En otro intento, haz a propósito un error de cada tipo: deja caer un aro, lleva otro sin pasarlo y suelta otro fuera de su círculo. Anota si los contó bien.
 
-1. Sin mover el teléfono ni la luz, cierra la app y abre la cámara normal. Graba en horizontal, con las cuatro cruces a la vista.
-2. Pon tres aros a la izquierda y tres a la derecha, sin que se toquen. Déjalos quietos 5 segundos.
-3. Pasa tres aros de la izquierda a la derecha, cambiándolos de pinza en el aire.
-4. Haz a propósito un error de cada tipo: deja caer un aro, lleva otro sin pasarlo y suelta otro lejos de su lugar.
-5. Con uno o dos minutos basta. Que solo se vea la caja: ni personas ni datos de pacientes.
-
-Guarda el video en la computadora, fuera de la carpeta del proyecto, porque esa carpeta se publica en internet.
+Si no reconoce los aros o cuenta errores que no hubo, graba un video de uno o dos minutos: cierra la app sin mover el teléfono, abre la cámara normal en horizontal y repite los pases. Que solo se vea la caja, sin personas ni datos de pacientes. Guárdalo fuera de la carpeta del proyecto, porque esa carpeta se publica en internet.
 
 ## Anota
 
@@ -49,8 +46,9 @@ Guarda el video en la computadora, fuera de la carpeta del proyecto, porque esa 
 | ¿Contó errores que no cometiste? | No | |
 | ¿El mapa se parece a lo que hiciste? | Sí | |
 | ¿Se oyen bien los sonidos? | Sí | |
-| ¿Los aros se distinguen bien a simple vista en el video? | Sí | |
-| Tiempo de cada intento | Para ajustar la meta de 30 s | |
+| ¿Contó los seis aros en su círculo? | Sí | |
+| ¿Contó bien los pases y los errores del nivel 2? | Sí | |
+| Tiempo de cada intento | Para ajustar las metas de 30 y 90 s | |
 
 ## Si algo falla
 

@@ -126,3 +126,20 @@ test('ve una pinza negra aunque el piso de la caja sea oscuro', () => {
   assert.equal(found.length, 1);
   near(found[0], { x: 170, y: 80 });
 });
+
+test('un aro conocido no cuenta como pinza ni deja huella al quitarlo', () => {
+  const background = learned();
+  const ring = new Uint8Array(W * H), disc = (gray) => {
+    for (let y = 90; y < 104; y++) for (let x = 110; x < 124; x++) { gray[y * W + x] = 110; ring[y * W + x] = 1; }
+    return gray;
+  };
+  const inside = (mask) => { let n = 0; for (let y = 86; y < 108; y++) for (let x = 106; x < 128; x++) n += mask[y * W + x]; return n; };
+  assert.ok(inside(background.foreground(disc(scene({ seed: 3 })))) > 100, 'sin avisar, estorba');
+  for (let i = 0; i < 400; i++) {
+    const gray = disc(scene({ seed: i + 1 }));
+    background.foreground(gray, ring);
+    background.adapt(gray, []);
+  }
+  assert.ok(inside(background.foreground(disc(scene({ seed: 7 })), ring)) < 10);
+  assert.equal(inside(background.foreground(scene({ seed: 8 }))), 0);
+});

@@ -6,13 +6,15 @@ import { createMotion } from './motion.js';
 import { makeTargets, createLevel1, HIT_RADIUS_MM } from './level1.js';
 import { createCountdown } from './countdown.js';
 import { createLossWatch, judgeTest, MIN_FPS, MIN_DETECTION } from './tracking.js';
-import { score, LEVEL1_TARGET_MS } from './scoring.js';
+import { score, LEVEL1_TARGET_MS, LEVEL2_WEIGHTS } from './scoring.js';
 import { loadRecord, saveRecord } from './records.js';
 import { addAttempt } from './history.js';
 import { createProgressScreen } from './progress.js';
 import { createRoute, detourExcess, findDetour } from './route.js';
-import { mapSvg } from './map.js';
+import { mapSvg, transferMap } from './map.js';
 import { coach, nextGoal } from './coach.js';
+import { createTransfer, transferNotice } from './transfer.js';
+import { CIRCLES, CIRCLE_RADIUS } from './level2.js';
 import { createSound } from './sound.js';
 import { startCamera, stopCamera, setTorch, cameraErrorMessage } from './camera.js';
 import { createFullscreen } from './fullscreen.js';
@@ -37,15 +39,19 @@ const smallCtx = small.getContext('2d', { willReadFrequently: true });
 
 const demo = new URLSearchParams(location.search).has('demo') ? createDemo() : null;
 // La demostración no debe pisar el récord de quien practica.
-const RECORD_KEY = demo ? 'nivel1-demo' : 'nivel1';
+const LEVELS = [
+  { name: 'Nivel 1', title: 'Conoce tus pinzas', key: demo ? 'nivel1-demo' : 'nivel1' },
+  { name: 'Nivel 2', title: 'Transferencia', key: demo ? 'nivel2-demo' : 'nivel2' },
+];
 const storage = (() => { try { return localStorage; } catch { return null; } })();
 
-// home | corners | scan | idle | countdown | test | level | paused | result
+// home | corners | scan | idle | countdown | test | place | level | paused | result
 const sound = createSound(storage);
 const fullscreen = createFullscreen(document, screen);
 let mode = 'home';
 let running = false;
-let gray = null;            // último cuadro reducido, en grises
+let image = null;           // último cuadro reducido, a color
+let gray = null;            // y en grises
 let corners = [];           // en píxeles del cuadro reducido
 let area = null;            // zona de trabajo, según las cruces
 let sheet = null;           // sigue las cruces si la hoja se corre
@@ -54,6 +60,8 @@ let tracker = null;         // resultado del escaneo: { hands, find }
 let frames = 0;
 let pointer = null;         // dedo sobre la imagen, en píxeles del cuadro reducido
 let test = null, level = null, motion = null;
+let number = 1;             // nivel que se juega
+const transfer = createTransfer(); // nivel 2; recuerda el color de los aros
 let targets = [], route = null; // para el mapa del resultado; no se guarda
 let watch = null;           // pinzas que se dejaron de ver
 let lossShown = false, noticeUntil = 0;
@@ -93,7 +101,7 @@ function showPanel({ title, text = '', stars = null, goal = '', isRecord = false
   $('panel-goal').textContent = goal;
   $('panel-goal').classList.toggle('record', isRecord);
   $('panel-map').hidden = !map;
-  $('panel-map').innerHTML = map && `${map}<div class="legend"><span class="left">Izquierda</span><span class="right">Derecha</span></div>`;
+  $('panel-map').innerHTML = map && `${map}<div class="legend"><span class="left">${number === 2 ? 'Ida, desde la izquierda' : 'Izquierda'}</span><span class="right">${number === 2 ? 'Regreso' : 'Derecha'}</span></div>`;
   $('panel-rows').replaceChildren(...rows.flatMap(([label, value, kind = '']) => {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label;
@@ -114,12 +122,15 @@ function showPanel({ title, text = '', stars = null, goal = '', isRecord = false
   $('panel-title').focus({ preventScroll: true });
 }
 
-const progressScreen = createProgressScreen({ storage, level: RECORD_KEY, demo: Boolean(demo), onClose: goHome });
+const progressScreen = createProgressScreen({ storage, levels: LEVELS, demo: Boolean(demo), onClose: goHome });
 
 function renderRecord() {
-  const record = loadRecord(storage, RECORD_KEY);
-  if (record) $('record').innerHTML = `${starsHtml(record.stars)}<span>${demo ? 'Récord de la demostración' : 'Tu récord'}: ${record.percent} %</span>`;
-  else $('record').textContent = 'Todavía no tienes récord.';
+  $('records').replaceChildren(...LEVELS.map(({ name, title, key }) => {
+    const record = loadRecord(storage, key), item = document.createElement('li');
+    item.innerHTML = `<b>${name}: ${title}</b>${record
+      ? `<span>${starsHtml(record.stars)}${demo ? 'Demostración' : 'Récord'}: ${record.percent} %</span>` : '<span>Sin récord todavía</span>'}`;
+    return item;
+  }));
   $('progress-open').hidden = !progressScreen.available();
 }
 
@@ -192,8 +203,10 @@ function keepAwake() {
 function beginCalibration() {
   corners = [];
   area = null;
+  number = 1;
   sheet = scan = tracker = null;
   level = test = countdown = null;
+  demo?.removeRings();
   moved = false;
   $('hud').hidden = $('count').hidden = true;
   $('tools').hidden = false;
@@ -395,7 +408,7 @@ function updateTest(hands, t) {
       ['Cuadros por segundo', `${Math.floor(fps)}${verdict.slow ? ` (mínimo ${MIN_FPS})` : ''}`, verdict.slow ? 'bad' : ''],
     ],
     actions: verdict.ok
-      ? [['Ir al Nivel 1', offerLevel], again, ['Recalibrar', beginCalibration]]
+      ? [['Ir al Nivel 1', offerLevel], ['Ir al Nivel 2', offerTransfer], again, ['Recalibrar', beginCalibration]]
       : [again, ['Escanear otra vez', () => offerScan()], ['Jugar de todos modos', offerLevel]],
   });
 }
@@ -414,6 +427,9 @@ function testAdvice({ slow, lost, still }) {
 // ---------- Nivel 1 ----------
 
 function offerLevel() {
+  mode = 'idle';
+  number = 1;
+  demo?.removeRings();
   showPanel({
     title: 'Nivel 1: Conoce tus pinzas',
     text: 'Lleva a cada blanco la pinza que indica su letra: I izquierda, D derecha. Mantén la punta ahí un instante. Importa más hacerlo bien que rápido.',
@@ -449,6 +465,7 @@ function noticeLoss(hands, t) {
 }
 
 function updateLevel(hands, t) {
+  if (number === 2) return updateTransfer(hands, t);
   motion.add(hands, t);
   route.add(hands, t);
   const { current: aimed, index } = level.state();
@@ -474,13 +491,18 @@ function updateLevel(hands, t) {
   if (events.includes('finished')) finishLevel();
 }
 
+/** Si el teléfono giró mientras se leía el resultado, primero hay que recalibrar. */
+const unlessMoved = (then) => () => (moved ? askRecalibration() : then());
+
 function finishLevel() {
+  if (number === 2) return finishTransfer();
   const s = level.state();
   const { pathMm, pauses } = motion.summary();
   level = null;
   mode = 'result';
-  const repeat = () => (moved ? askRecalibration() : getReady(beginLevel));
-  const actions = [['Repetir', repeat], ['Recalibrar', beginCalibration], ['Inicio', goHome]];
+  const repeat = ['Repetir', unlessMoved(() => getReady(beginLevel))], next = ['Siguiente nivel', unlessMoved(offerTransfer)];
+  const rest = [['Recalibrar', beginCalibration], ['Inicio', goHome]];
+  const actions = [repeat, next, ...rest];
 
   const { lines, legs } = route.summary();
   const map = (detour) => mapSvg({ targets, done: s.index, lines, detour });
@@ -500,13 +522,22 @@ function finishLevel() {
     pathMm: pathMm.left + pathMm.right, idealMm: s.idealMm,
     detourMm: detourExcess(legs), errors: s.errors, pauses,
   });
-  const isRecord = saveRecord(storage, RECORD_KEY, r);
-  addAttempt(storage, RECORD_KEY, {
-    at: Date.now(), percent: r.percent, stars: r.stars, quality: r.quality, economy: r.parts.economy,
-    errors: s.errors, pauses, seconds: Math.ceil(s.elapsedMs / 1000),
-  });
   const detour = findDetour(legs);
-  const { text, weak, showDetour } = coach(r, detour);
+  showResult(r, {
+    detour, map, pauses, errors: s.errors, elapsedMs: s.elapsedMs, targetMs: LEVEL1_TARGET_MS,
+    actions: r.stars ? [next, repeat, ...rest] : actions,
+  });
+}
+
+/** Guarda el intento y muestra su calificación. */
+function showResult(r, { detour, map, pauses, errors, elapsedMs, targetMs, actions }) {
+  const { key } = LEVELS[number - 1], seconds = Math.ceil(elapsedMs / 1000);
+  const isRecord = saveRecord(storage, key, r);
+  addAttempt(storage, key, {
+    at: Date.now(), percent: r.percent, stars: r.stars, quality: r.quality, economy: r.parts.economy,
+    errors, pauses, seconds,
+  });
+  const { text, weak, showDetour } = coach(r, detour, number);
   const mark = (part) => (part === weak ? 'weak' : '');
   showPanel({
     title: `${r.percent} %`,
@@ -518,10 +549,10 @@ function finishLevel() {
     rows: [
       ['Calidad', `${r.quality} %`, 'head'],
       ['Economía de movimiento', `${r.parts.economy} %`, mark('economy')],
-      ['Errores', String(s.errors), mark('errors')],
+      ['Errores', String(errors), mark('errors')],
       ['Trabas', String(pauses), mark('pauses')],
       ['Velocidad', `${r.speed} %`, 'head'],
-      [`Tiempo (meta: ${LEVEL1_TARGET_MS / 1000} s)`, `${Math.ceil(s.elapsedMs / 1000)} s`, mark('speed')],
+      [`Tiempo (meta: ${Math.round(targetMs / 1000)} s)`, `${seconds} s`, mark('speed')],
     ],
     actions,
   });
@@ -534,6 +565,122 @@ function voidReason(visibleBy) {
   return `${who} de vista demasiado tiempo, así que este intento no cuenta. Agrega luz o recalibra.`;
 }
 
+// ---------- Nivel 2 ----------
+
+function offerTransfer() {
+  mode = 'idle';
+  number = 2;
+  showPanel({
+    title: 'Nivel 2: Transferencia',
+    text: 'Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. Toma cada aro con la izquierda, pásalo en el aire a la derecha y déjalo en un círculo de su lado. Al terminar los seis, regrésalos. Importa más que no se caiga que ir rápido.',
+    actions: [['Acomodar los aros', beginPlacing], ['Ir al Nivel 1', offerLevel]],
+  });
+}
+
+function beginPlacing() {
+  level = null;
+  transfer.end();
+  mode = 'place';
+  noticeUntil = 0;
+  $('hud').hidden = false;
+  $('hud-time').textContent = $('hud-errors').textContent = '';
+  if (!demo) return;
+  const { x, y } = demo.placeRings(), k = small.width / view.width;
+  draw(performance.now()); // para que los aros ya estén en la imagen que se toca
+  transfer.tap(image, { x: x * k, y: y * k });
+}
+
+function tapRing(point) {
+  if (transfer.tap(image, point)) { noticeUntil = 0; return sound.play('hit'); }
+  showPrompt('Ahí no vi color. Toca el borde del aro.', { bad: true });
+  noticeUntil = performance.now() + 2500;
+}
+
+function updatePlacing(t) {
+  if (!transfer.known()) {
+    $('hud-count').textContent = 'Aros 0/6';
+    if (t > noticeUntil) showPrompt('Pon un aro en cada círculo y luego toca uno en la pantalla.');
+    return;
+  }
+  const { placed, ready } = transfer.place(image, area, t);
+  $('hud-count').textContent = `Aros ${placed}/6`;
+  if (ready) return getReady(beginTransfer);
+  if (t > noticeUntil) {
+    showPrompt(placed === 6 ? 'Los seis están en su lugar. Saca las manos y quita cualquier otro aro.'
+      : `Veo ${placed} de 6 aros en su círculo. Si uno no cabe, usa otro más chico; si no se cuenta, tócalo.`);
+  }
+}
+
+function beginTransfer() {
+  if (!transfer.begin(image, area)) return beginPlacing();
+  level = transfer;
+  motion = createMotion();
+  play();
+  notice('Toma un aro con la izquierda y pásalo a la derecha.', performance.now());
+}
+
+function notice(text, t, bad = false) {
+  noticeUntil = t + 3500;
+  showPrompt(text, { bad, ms: 3500 });
+}
+
+const TRANSFER_SOUNDS = { pass: 'hit', found: 'hit', turn: 'go', lost: 'lost' };
+
+function updateTransfer(hands, t) {
+  motion.add(hands, t);
+  const events = level.update(hands, t), s = level.state();
+  for (const event of events) {
+    const text = transferNotice(event, s.giver), good = event.type in TRANSFER_SOUNDS && event.type !== 'lost';
+    if (event.type === 'pass') { showPrompt(''); noticeUntil = 0; }
+    if (text) notice(text, t, !good);
+    if (!['finished', 'over'].includes(event.type)) sound.play(TRANSFER_SOUNDS[event.type] ?? 'wrong');
+  }
+  const unseen = watch.update(hands, t);
+  if (t > noticeUntil) {
+    const lost = unseen.left && unseen.right;
+    if (lost && !lossShown) sound.play('lost');
+    if (lost || lossShown) showPrompt(lost ? notSeen(HANDS) : '', { bad: lost });
+    lossShown = lost;
+  }
+  $('hud-count').textContent = `Pases ${s.passes}/${s.total}`;
+  $('hud-time').textContent = `${Math.floor(s.elapsedMs / 1000)} s`;
+  $('hud-errors').textContent = `Errores ${s.errors}`;
+  if (s.finished || s.over) finishTransfer();
+}
+
+function finishTransfer() {
+  const s = level.state();
+  const { pauses } = motion.summary();
+  level = null;
+  mode = 'result';
+  const actions = [
+    ['Repetir', unlessMoved(beginPlacing)], ['Nivel 1', unlessMoved(offerLevel)],
+    ['Recalibrar', beginCalibration], ['Inicio', goHome],
+  ];
+  const map = (detour) => transferMap({ legs: s.legs, detour });
+  if (!s.finished) {
+    const why = { lost: 'Dejé de ver dos aros. ', time: 'Pasaron cinco minutos. ' }[s.over] ?? '';
+    return showPanel({
+      title: 'Ejercicio incompleto',
+      text: `${why}Llegaste a ${s.passes} de 12 pases. Complétalos para recibir estrellas.`,
+      map: map(null),
+      actions,
+    });
+  }
+  if (s.visible < MIN_VISIBLE) {
+    return showPanel({
+      title: 'Seguimiento insuficiente',
+      text: 'Las pinzas o los aros se perdieron de vista demasiado tiempo, así que este intento no cuenta. Agrega luz o recalibra.',
+      actions,
+    });
+  }
+  const r = score({
+    finished: true, elapsedMs: s.elapsedMs, targetMs: s.targetMs, pathMm: s.pathMm, idealMm: s.idealMm,
+    detourMm: detourExcess(s.legs), errors: s.errors, pauses, weights: LEVEL2_WEIGHTS,
+  });
+  showResult(r, { detour: findDetour(s.legs), map, pauses, errors: s.errors, elapsedMs: s.elapsedMs, targetMs: s.targetMs, actions });
+}
+
 // ---------- Interrupciones ----------
 
 function interrupt() {
@@ -541,8 +688,10 @@ function interrupt() {
     const { then } = countdown;
     countdown = null;
     if (then === beginScan) return offerScan();
+    if (then === beginTransfer) return offerTransfer();
     return then === beginTest ? offerTest() : offerLevel();
   }
+  if (mode === 'place') return offerTransfer();
   if (mode === 'scan') return offerScan();
   if (mode === 'test') return offerTest();
   if (mode !== 'level' && mode !== 'countdown') return;
@@ -621,6 +770,7 @@ function frame() {
     const hands = draw(t);
     if (mode === 'scan') updateScan(hands, t);
     else if (mode === 'test') updateTest(hands, t);
+    else if (mode === 'place') updatePlacing(t);
     else if (mode === 'level') updateLevel(hands, t);
     else if (mode === 'countdown') updateCountdown(t);
   }
@@ -638,19 +788,25 @@ function draw(t) {
     small.height = Math.round((ANALYSIS_WIDTH * height) / width);
     gray = new Float32Array(small.width * small.height);
   }
-  const target = mode === 'level' ? level.state().current : null;
-  if (demo) demo.draw(ctx, t, { target, visible: demoVisible(), wander: mode !== 'level' });
+  const target = mode === 'level' && number === 1 ? level.state().current : null;
+  if (demo) demo.draw(ctx, t, {
+    target, visible: demoVisible(), wander: number === 1 && mode !== 'level', passing: number === 2 && mode === 'level',
+  });
   else ctx.drawImage(video, 0, 0, width, height);
   smallCtx.drawImage(demo ? view : video, 0, 0, small.width, small.height);
-  toGray(smallCtx.getImageData(0, 0, small.width, small.height), gray);
+  image = smallCtx.getImageData(0, 0, small.width, small.height);
+  toGray(image, gray);
   if (sheet && ++frames % 2) setCorners(sheet.update(gray));
 
   const scanned = mode === 'scan' ? scan.update(gray, t, area) : null;
-  const pixels = tracker ? tracker.hands.update(tracker.find(gray, area)) : { left: null, right: null };
+  // Mientras se acomodan los aros hay manos en la caja: nada de eso debe aprenderse.
+  const pixels = tracker && mode !== 'place'
+    ? tracker.hands.update(tracker.find(gray, area, transfer.look(image, area))) : { left: null, right: null };
   if (scanned?.found.length === 1 && HANDS.includes(scanned.step)) [pixels[scanned.step]] = scanned.found;
   const k = width / small.width;
   if (area) drawSheet(k);
   if (target) drawTarget(target, level.state().hold, k);
+  if (number === 2 && tracker && ['place', 'countdown', 'level'].includes(mode)) drawCircles(k);
   for (const hand of ['left', 'right']) if (pixels[hand]) drawTip(hand, pixels[hand], k);
   if (mode === 'corners') drawCorners(k);
   if (pointer) drawLoupe(k);
@@ -663,7 +819,8 @@ function draw(t) {
 /** En la demostración las pinzas entran y salen como lo pide el escaneo. */
 function demoVisible() {
   if (mode === 'scan') return { left: scanStep === 'left', right: scanStep === 'right' };
-  return { left: Boolean(tracker), right: Boolean(tracker) };
+  const both = Boolean(tracker) && mode !== 'place';
+  return { left: both, right: both };
 }
 
 
@@ -692,17 +849,44 @@ function drawSheet(k) {
   ctx.stroke();
 }
 
-function drawTarget(target, hold, k) {
-  const ring = (radius, fraction = 1) => {
-    ctx.beginPath();
-    for (let i = 0; i <= 32; i++) {
-      const a = -Math.PI / 2 + (i / 32) * fraction * 2 * Math.PI;
-      const p = applyHomography(area.toPixels, {
-        x: target.x + Math.cos(a) * radius, y: target.y + Math.sin(a) * radius,
-      });
-      ctx.lineTo(p.x * k, p.y * k);
+/** Traza un círculo acostado sobre la hoja. */
+function sheetCircle(center, radius, k, fraction = 1) {
+  ctx.beginPath();
+  for (let i = 0; i <= 32; i++) {
+    const a = -Math.PI / 2 + (i / 32) * fraction * 2 * Math.PI;
+    const p = applyHomography(area.toPixels, {
+      x: center.x + Math.cos(a) * radius, y: center.y + Math.sin(a) * radius,
+    });
+    ctx.lineTo(p.x * k, p.y * k);
+  }
+}
+
+/** Nivel 2: los círculos van sobre la imagen, así que sirve cualquier hoja. */
+function drawCircles(k) {
+  const playing = mode === 'level';
+  for (const hand of playing ? HANDS : ['left']) {
+    for (const circle of CIRCLES[hand]) {
+      sheetCircle(circle, CIRCLE_RADIUS, k);
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgb(0 0 0 / .45)';
+      ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = HAND_COLORS[hand];
+      ctx.stroke();
     }
-  };
+  }
+  if (!playing) return;
+  for (const ring of level.state().rings) {
+    if (!ring.mustReturn) continue;
+    sheetCircle(ring, CIRCLE_RADIUS + 3, k);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = MARK;
+    ctx.stroke();
+  }
+}
+
+function drawTarget(target, hold, k) {
+  const ring = (radius, fraction) => sheetCircle(target, radius, k, fraction);
   ring(HIT_RADIUS_MM);
   ctx.fillStyle = 'rgb(0 0 0 / .45)';
   ctx.fill();
@@ -794,7 +978,12 @@ view.addEventListener('pointerdown', (e) => {
   $('tools').hidden = Boolean(pointer); // despeja la imagen mientras se apunta
 });
 view.addEventListener('pointermove', (e) => { if (pointer) pointer = toImage(e) ?? pointer; });
-view.addEventListener('pointerup', () => {
+view.addEventListener('pointerup', (e) => {
+  if (mode === 'place') {
+    const at = toImage(e);
+    if (at) tapRing(at);
+    return;
+  }
   const point = pointer;
   releasePointer();
   if (point) handleTap(point);

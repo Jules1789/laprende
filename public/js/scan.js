@@ -24,8 +24,8 @@ export function createScan(width, height) {
   let step = 'empty', since = null, lastT = null, seenMs = 0, problem = null;
   let shafts = [], left = null, right = null;
 
-  const find = (gray, area) => {
-    const found = findShafts(background.foreground(gray), width, height, area);
+  const find = (gray, area, ignore = null) => {
+    const found = findShafts(background.foreground(gray, ignore), width, height, area);
     background.adapt(gray, found);
     return found;
   };

@@ -1,6 +1,6 @@
 # Nivel 2, Transferencia: reglas
 
-Fecha: 2026-12-22. Estado: **aprobado por el usuario**. No se construye hasta probar el seguimiento en una caja real.
+Fecha: 2026-12-22. Estado: **aprobado por el usuario** y construido el 2026-12-29, después de que el Nivel 1 funcionó en su teléfono. Falta probarlo con aros reales.
 Lo marcado **[usuario]** lo decidió el usuario; lo demás lo propuso Claude y el usuario lo aprobó.
 
 ## Intención
@@ -14,8 +14,8 @@ Practicar el paso de un objeto real de una pinza a la otra, en el aire, con mate
 ## Material
 
 - Seis aros o ligas gruesas del mismo color **[usuario: aros o ligas de color]**, rojos o naranjas, de unos 20 mm por fuera y al menos 4 mm de grosor. Nunca verdes ni azules.
-- Hoja propia del nivel 2 **[usuario: sobre la hoja impresa]**: las mismas cuatro cruces y medidas de la hoja actual, más seis círculos grises de 30 mm en cada lado (dos columnas de tres). Medidas de la hoja de 20 cm: desde el 2026-12-29 el tamaño es ajustable. Pendiente antes de construir: comprobar que los aros de 20 mm quepan en las hojas chicas o fijar un tamaño mínimo para este nivel.
-- Al calibrar se toca un tercer color: el del aro.
+- La misma hoja del nivel 1 **[usuario: sobre la hoja impresa]**. Los seis círculos de cada lado (dos columnas de tres) los dibuja la app sobre la imagen, para no imprimir otra hoja. Miden 15 % del ancho entre cruces: 30 mm en la hoja de 20 cm, 21 mm en la de 14 y 15 mm en la de 10. El aro debe caber en el círculo.
+- Al acomodar los aros se toca uno en la pantalla para aprender su color. Empieza solo cuando los seis llevan un segundo en su lugar.
 
 ## Ejercicio
 
@@ -77,8 +77,9 @@ Tiempos del ejercicio clásico con seis piezas y tablero de postes. Sirven de or
 | Tablero con postes | Entrena mejor la profundidad | Hay que comprarlo o hacerlo; queda para un nivel posterior |
 | Aros virtuales | Sin material | Se pierde el tacto y la profundidad real |
 
-## Antes de construir
+## Comprobaciones
 
-1. La prueba en caja del seguimiento (`docs/prueba-en-caja.md`) debe pasar.
-2. Comprobar en esa misma caja que la app distingue seis aros quietos y uno sujeto por una pinza. Es lo nuevo y lo más incierto.
+1. Hecho: el Nivel 1 se jugó en la caja real del usuario (85 %).
+2. Hecho con aros simulados sobre el video real del usuario, a 10 cuadros por segundo: 42 segundos con las pinzas pasando sobre seis aros quietos, sin errores inventados y con 2 unidades de corrimiento como máximo; un aro llevado por la pinza se siguió con 1.3 unidades de error (percentil 90).
+   **Pendiente con aros reales:** agarre, giro del aro en el aire, brillos y pases reales. Es lo más incierto.
 3. Ajustar tamaño de círculos, distancias y meta con tiempos reales.

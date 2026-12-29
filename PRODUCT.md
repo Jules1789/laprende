@@ -38,9 +38,10 @@ El teléfono hace de laparoscopio sobre una caja real: se practica con pinzas y 
 
 ## Capabilities and Constraints
 
-Ya funciona, probado solo con cámara y pinzas simuladas:
+Ya funciona:
 
-- calibración, prueba de seguimiento y Nivel 1 "Conoce tus pinzas";
+- calibración, escaneo de pinzas, prueba de seguimiento y Nivel 1 "Conoce tus pinzas", jugado en un teléfono con caja y pinzas reales;
+- Nivel 2 "Transferencia", con seis aros de color: probado solo con aros simulados;
 - porcentaje, estrellas, desglose y récord guardado en el teléfono;
 - historial de intentos en el teléfono, comparación de los últimos con los anteriores y resumen para compartir;
 - resultado con mapa del recorrido, un solo consejo por intento y sonidos que se pueden silenciar.
@@ -52,7 +53,8 @@ Reglas confirmadas:
 - Un rodeo claro siempre baja la calidad, aunque el resto del recorrido haya sido directo.
 - Tono de entrenador, con sonido y estrellas que caen una por una (elegido el 2026-12-22).
 - Verde y azul significan pinza izquierda y derecha; la interfaz no los usa para nada más.
-- La transferencia de objetos es el siguiente nivel.
+- Los niveles no se bloquean: se puede pasar al siguiente desde el resultado o la prueba de seguimiento.
+- En el Nivel 2 cada error quita 8 puntos del resultado.
 
 Límites:
 

@@ -75,3 +75,5 @@ test('la gráfica pone un punto por intento, con 100 arriba', () => {
   assert.ok(y[1] < y[0]);
   assert.doesNotMatch(chartSvg([intento(50)]), /NaN/);
 });
+test('el resumen dice de qué nivel es', () =>
+  assert.match(summaryText([intento(60)], 'Nivel 2'), /^Laprende, Nivel 2/));

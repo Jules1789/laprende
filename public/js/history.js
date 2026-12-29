@@ -65,14 +65,14 @@ export function shortDate(at, year = false) {
 }
 
 /** Texto para enviar a quien supervisa. Solo sale del teléfono si la persona lo comparte. */
-export function summaryText(history) {
+export function summaryText(history, name = 'Nivel 1') {
   const best = history.reduce((a, b) => (b.percent > a.percent ? b : a));
   const { count, recent, before } = progress(history);
   const from = shortDate(history[0].at, true), to = shortDate(history.at(-1).at, true);
   const line = (name, a) => `${name}: ${a.percent} % (calidad ${a.quality} %, economía ${a.economy} %, `
     + `errores ${a.errors}, trabas ${a.pauses}, tiempo ${a.seconds} s)`;
   return [
-    'Laprende, Nivel 1',
+    `Laprende, ${name}`,
     `${history.length} ${history.length === 1 ? 'intento' : 'intentos'}, ${from === to ? `el ${from}` : `del ${from} al ${to}`}`,
     `Mejor resultado: ${best.percent} % (${best.stars} de 3 estrellas)`,
     line(before ? `Últimos ${count}` : 'Promedio', recent),

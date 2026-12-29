@@ -1,9 +1,14 @@
 import { computeHomography, applyHomography, invert } from './calibration.js';
+import { CIRCLES } from './level2.js';
 
 const WIDTH = 1280, HEIGHT = 720;
 const CORNERS = [{ x: 260, y: 90 }, { x: 1020, y: 90 }, { x: 1110, y: 650 }, { x: 170, y: 650 }];
 const SHAFTS = { left: '#6d7174', right: '#26292b' }; // una metálica y una negra
 const SPEED_MM_S = 90;
+const RING = { color: '#e0662b', radius: 9, band: 4 };
+const HOMES = { left: { x: 45, y: 135 }, right: { x: 155, y: 135 } };
+const MIDDLE = { left: { x: 97, y: 75 }, right: { x: 103, y: 75 } };
+const TURN_MS = 1200; // espera a que el último aro quede quieto antes de regresar
 
 /** Sustituye a la cámara: una hoja y dos pinzas que van solas al blanco. */
 export function createDemo() {
@@ -25,10 +30,43 @@ export function createDemo() {
     if (d > 0) { tip.x += (dx / d) * step; tip.y += (dy / d) * step; }
   }
 
-  function move(t, target, wandering) {
+  let rings = null, passes = null;
+
+  /** Nivel 2: una pinza por aro toma, lleva al centro, entrega y se aparta. */
+  function* transfer() {
+    for (const [giver, receiver] of [['left', 'right'], ['right', 'left']]) {
+      for (let i = 0; i < rings.length; i++) {
+        yield { [giver]: rings[i], [receiver]: HOMES[receiver] };
+        yield { [giver]: MIDDLE[giver], [receiver]: HOMES[receiver], holder: giver, ring: i };
+        yield { [receiver]: MIDDLE[receiver], holder: giver, ring: i };
+        yield { [giver]: HOMES[giver], holder: receiver, ring: i };
+        yield { [receiver]: CIRCLES[receiver][i], holder: receiver, ring: i };
+        yield { [receiver]: HOMES[receiver] };
+      }
+      yield { ...HOMES, wait: TURN_MS };
+    }
+    while (true) yield { ...HOMES };
+  }
+  let step = null, waited = 0;
+  function pass(dt) {
+    step ??= { ...passes.next().value };
+    waited += dt * 1000;
+    let arrived = waited >= (step.wait ?? 0);
+    for (const hand of ['left', 'right']) {
+      if (!step[hand]) continue;
+      const goal = { x: step[hand].x, y: step[hand].y };
+      approach(tips[hand], goal, dt);
+      if (Math.hypot(goal.x - tips[hand].x, goal.y - tips[hand].y) > 0.5) arrived = false;
+    }
+    if (step.holder) Object.assign(rings[step.ring], tips[step.holder]);
+    if (arrived) { step = null; waited = 0; }
+  }
+
+  function move(t, target, { wander: wandering, passing }) {
     const dt = lastT === null ? 0 : Math.min(100, t - lastT) / 1000;
     lastT = t;
-    if (wandering) wander(t, dt);
+    if (passing) pass(dt);
+    else if (wandering) wander(t, dt);
     else if (target) approach(tips[target.hand], target, dt);
   }
 
@@ -36,8 +74,16 @@ export function createDemo() {
     width: WIDTH,
     height: HEIGHT,
     corners: CORNERS,
-    draw(ctx, t, { target, visible, wander: wandering }) {
-      move(t, target, wandering);
+    /** Pone los seis aros en su lugar y devuelve dónde se toca uno. */
+    placeRings() {
+      rings = CIRCLES.left.map(({ x, y }) => ({ x, y }));
+      passes = transfer();
+      step = null;
+      return applyHomography(toPixels, rings[0]);
+    },
+    removeRings() { rings = null; },
+    draw(ctx, t, { target, visible, ...how }) {
+      move(t, target, how);
       ctx.fillStyle = '#4a3431';
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       ctx.fillStyle = '#e9e6e0';
@@ -51,6 +97,21 @@ export function createDemo() {
         ctx.moveTo(x - 16, y); ctx.lineTo(x + 16, y);
         ctx.moveTo(x, y - 16); ctx.lineTo(x, y + 16);
         ctx.stroke();
+      }
+      for (const ring of rings ?? []) {
+        const edge = (radius) => {
+          for (let i = 0; i <= 24; i++) {
+            const a = (i / 24) * 2 * Math.PI;
+            const p = applyHomography(toPixels, { x: ring.x + Math.cos(a) * radius, y: ring.y + Math.sin(a) * radius });
+            if (i) ctx.lineTo(p.x, p.y);
+            else ctx.moveTo(p.x, p.y);
+          }
+        };
+        ctx.beginPath();
+        edge(RING.radius);
+        edge(RING.radius - RING.band);
+        ctx.fillStyle = RING.color;
+        ctx.fill('evenodd');
       }
       for (const [hand, originX] of [['left', 330], ['right', 950]]) {
         if (!visible[hand]) continue;

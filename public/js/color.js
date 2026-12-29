@@ -1,6 +1,5 @@
 export const MIN_SATURATION = 0.35;
 export const MIN_VALUE = 0.2;
-const MIN_HUE_GAP = 40;
 
 export function rgbToHsv(r, g, b) {
   const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
@@ -37,5 +36,3 @@ export function sampleProfile(image, x, y, radius = 4) {
   if (!n || !isColorful({ s: s / n, v: v / n })) return null;
   return { h: ((Math.atan2(sin, cos) * 180) / Math.PI + 360) % 360 };
 }
-
-export const profilesTooClose = (a, b) => hueDistance(a.h, b.h) < MIN_HUE_GAP;

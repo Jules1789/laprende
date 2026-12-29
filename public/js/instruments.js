@@ -22,7 +22,7 @@ export function toGray({ data }, out) {
 export function createBackground(width, height) {
   const total = width * height;
   const back = new Float32Array(total), mask = new Uint8Array(total), frozen = new Uint8Array(total);
-  let samples = 0, light = 1;
+  let samples = 0, light = 1, known = null;
 
   /** Cambio general de brillo de la cámara, sin que lo altere lo que tapan las pinzas. */
   function measureLight(gray) {
@@ -37,8 +37,9 @@ export function createBackground(width, height) {
       samples++;
       for (let i = 0; i < total; i++) back[i] += (gray[i] - back[i]) / samples;
     },
-    /** 1 en cada píxel que no estaba en la caja vacía. El arreglo se reutiliza. */
-    foreground(gray) {
+    /** 1 en cada píxel que no estaba en la caja vacía, salvo lo que tape `ignore`. El arreglo se reutiliza. */
+    foreground(gray, ignore = null) {
+      known = ignore;
       light = measureLight(gray);
       mask.fill(0);
       for (let y = 1; y < height - 1; y++) {
@@ -51,11 +52,13 @@ export function createBackground(width, height) {
           if (Math.abs(dx) + Math.abs(dy) > EDGE) mask[i] = 1;
         }
       }
+      if (known) for (let i = 0; i < total; i++) if (known[i]) mask[i] = 0;
       return mask;
     },
     /** Sigue cambios lentos de luz o de la hoja, sin absorber las pinzas quietas. */
     adapt(gray, shafts) {
-      frozen.fill(0);
+      if (known) frozen.set(known); // al quitar el aro debe quedar el papel, no su huella
+      else frozen.fill(0);
       for (const { x, y, angle, length } of shafts) {
         const ux = Math.cos(angle), uy = Math.sin(angle);
         for (let d = -SHAFT_HALF; d < length + MAX_BACK; d++) {

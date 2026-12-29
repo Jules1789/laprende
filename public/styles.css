@@ -53,8 +53,9 @@ button:disabled { opacity: .6; cursor: default; }
 .home-body ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
 .home-body li::marker { color: var(--soft); font-weight: 700; }
 .note { color: var(--soft); font-size: .875rem; text-wrap: pretty; }
-#record { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-variant-numeric: tabular-nums; }
-#record .stars svg { width: 26px; }
+#records { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+#records span { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: .9375rem; }
+#records .stars svg { width: 20px; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 
 .pair { display: flex; gap: 8px; }
@@ -67,6 +68,8 @@ button:disabled { opacity: .6; cursor: default; }
 }
 #progress header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 #progress h1 { font-size: 1.75rem; outline: none; }
+#progress-levels { margin-left: auto; }
+#progress-levels [aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: #fff; }
 #progress h2 { font-size: 1rem; }
 .progress-grid { display: grid; gap: 24px; }
 .progress-grid section { min-width: 0; }
@@ -104,6 +107,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   pointer-events: none;
 }
 #hud span { background: var(--paper); padding: 5px 12px; border-radius: 6px; font-size: 1.125rem; font-weight: 700; }
+#hud span:empty { display: none; }
 #hud button, #tools button { background: var(--paper); }
 #hud button { margin-left: auto; pointer-events: auto; }
 #prompt {
@@ -173,6 +177,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 }
 .legend .left, .dot.left, .route.left { --hand: var(--left); }
 .legend .right, .dot.right, .route.right { --hand: var(--right); }
+.slot { fill: none; stroke: var(--line); stroke-width: 1.2; }
 .sheet { fill: none; stroke: var(--line); stroke-width: .8; }
 .route { fill: none; stroke: var(--hand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 .direct { fill: none; stroke: var(--mark); stroke-width: 1.6; stroke-dasharray: 4 3; }
@@ -192,6 +197,17 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 @media (max-height: 480px) {
   h1 { font-size: 2rem; }
   #panel-actions button { min-height: 44px; }
+}
+/* Teléfono acostado, a veces con la barra del sistema encima: todo el resultado debe caber sin deslizar. */
+@media (max-height: 420px) and (min-width: 640px) {
+  #panel.result #panel-body { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  #panel.scored #panel-title { font-size: 2.75rem; }
+  #panel.scored .stars svg { width: 30px; }
+  #panel.result #panel-text { font-size: 1.0625rem; margin-top: 4px; }
+  #panel.result #panel-rows { margin-top: 8px; }
+  #panel.result #panel-rows dt, #panel.result #panel-rows dd { padding: 1.5px 0; }
+  #panel.result #panel-actions { padding-top: 8px; margin-top: auto; gap: 6px; flex-wrap: nowrap; }
+  #panel.result #panel-actions button { padding: 0 6px; font-size: .9375rem; white-space: nowrap; }
 }
 
 /* Al terminar: caen las estrellas, se traza el recorrido y se encierra el rodeo. */

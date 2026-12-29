@@ -6,7 +6,8 @@ const SHOWN = 30; // más puntos ya no se distinguen en un teléfono
 const $ = (id) => document.getElementById(id);
 
 /** Pantalla "Mi avance". */
-export function createProgressScreen({ storage, level, demo, onClose }) {
+export function createProgressScreen({ storage, levels, demo, onClose }) {
+  let level = levels[0];
   let history = [], shown = [], selected = 0, drawnWidth = 0;
   const chartWidth = () => Math.max(300, $('chart').clientWidth);
 
@@ -34,7 +35,29 @@ export function createProgressScreen({ storage, level, demo, onClose }) {
     draw();
   }
 
+  const used = () => levels.filter((l) => loadHistory(storage, l.key).length);
+
+  /** Los botones de nivel solo aparecen si hay intentos en más de uno. */
+  function renderLevels() {
+    const shownLevels = used();
+    $('progress-levels').hidden = shownLevels.length < 2;
+    $('progress-levels').replaceChildren(...shownLevels.map((l) => {
+      const button = document.createElement('button');
+      button.textContent = l.name;
+      button.setAttribute('aria-pressed', l === level);
+      button.addEventListener('click', () => {
+        level = l;
+        history = loadHistory(storage, l.key);
+        render();
+        $('progress-levels').querySelector('[aria-pressed="true"]')?.focus();
+      });
+      return button;
+    }));
+  }
+
   function render() {
+    renderLevels();
+    $('chart-title').textContent = `${level.name}: resultado de cada intento`;
     shown = history.slice(-SHOWN);
     selected = shown.length - 1;
     const { count, recent, before, text } = progress(history);
@@ -54,7 +77,7 @@ export function createProgressScreen({ storage, level, demo, onClose }) {
   }
 
   async function share() {
-    const text = summaryText(history);
+    const text = summaryText(history, level.name);
     try {
       if (navigator.share) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);
@@ -65,9 +88,9 @@ export function createProgressScreen({ storage, level, demo, onClose }) {
   }
 
   function erase() {
-    if (!confirm('¿Borrar todos los intentos y el récord de este teléfono? No se pueden recuperar.')) return;
-    clearHistory(storage, level);
-    clearRecord(storage, level);
+    if (!confirm(`¿Borrar los intentos y el récord del ${level.name} en este teléfono? No se pueden recuperar.`)) return;
+    clearHistory(storage, level.key);
+    clearRecord(storage, level.key);
     onClose();
   }
 
@@ -86,10 +109,13 @@ export function createProgressScreen({ storage, level, demo, onClose }) {
   new ResizeObserver(() => { if (!$('progress').hidden && shown.length && chartWidth() !== drawnWidth) draw(); }).observe($('chart'));
 
   return {
-    available: () => loadHistory(storage, level).length > 0,
+    available: () => used().length > 0,
+    /** Abre en el nivel del último intento. */
     open() {
-      history = loadHistory(storage, level);
-      if (!history.length) return;
+      const last = (l) => loadHistory(storage, l.key).at(-1).at;
+      if (!used().length) return;
+      level = used().reduce((a, b) => (last(b) > last(a) ? b : a));
+      history = loadHistory(storage, level.key);
       $('home').hidden = true;
       $('progress').hidden = false;
       scrollTo(0, 0);

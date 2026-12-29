@@ -6,14 +6,16 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 
 **[Abrir la app](https://jules1789.github.io/laprende/)** · [Ver la demostración](https://jules1789.github.io/laprende/?demo=1) · [Imprimir la hoja](https://jules1789.github.io/laprende/hoja.html)
 
-> **Prototipo.** El reconocimiento de pinzas se midió con un video de una caja real; falta probar la app completa en un teléfono. Es una herramienta de práctica: no certifica competencia quirúrgica.
+> **Prototipo.** El Nivel 1 ya se jugó en un teléfono con una caja y pinzas reales. El Nivel 2 solo se ha probado con aros simulados. Es una herramienta de práctica: no certifica competencia quirúrgica.
 
 ## Cómo funciona
 
 1. Elige el tamaño de la hoja según tu caja (de 10 a 20 cm entre cruces), imprímela, recórtala y ponla en el piso.
 2. Fija el teléfono en horizontal sobre la caja, con las cuatro cruces a la vista y luz pareja. Puedes encender el flash desde la app.
 3. Marca las cruces y escanea tus pinzas: primero la caja vacía, luego cada pinza. Sirven de cualquier marca, sin cintas.
-4. Haz la prueba de seguimiento y juega el Nivel 1.
+4. Haz la prueba de seguimiento y elige nivel:
+   - **Nivel 1, Conoce tus pinzas:** lleva cada pinza al blanco que le toca.
+   - **Nivel 2, Transferencia:** pasa seis aros de una pinza a la otra, y de regreso. Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. La app dibuja los círculos sobre la imagen, así que sirve la misma hoja.
 
 La calidad vale 80 % y la velocidad 20 %. Las tres estrellas son solo para el 100 %.
 
