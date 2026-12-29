@@ -21,28 +21,31 @@ const HANDS = ['left', 'right'];
 const side = (name, columns) => [30, 75, 120].flatMap((y) => columns.map((x) => ({ x, y, side: name })));
 /** Dos columnas de tres por lado. La app los dibuja, así que cualquier hoja sirve. */
 export const CIRCLES = { left: side('left', [25, 70]), right: side('right', [130, 175]) };
-export const circleAt = (p) => [...CIRCLES.left, ...CIRCLES.right].find((c) => distance(c, p) <= CIRCLE_RADIUS) ?? null;
+export const circleNear = (p, radius = CIRCLE_RADIUS) => [...CIRCLES.left, ...CIRCLES.right].find((c) => distance(c, p) <= radius) ?? null;
 
 /**
  * Reglas del nivel 2 (docs/superpowers/specs/2026-12-22-nivel-2-transferencia-design.md).
  * Recibe la posición de los aros y de las puntas, en unidades de la hoja. Con una sola
  * cámara no se ve la altura: solo se marca un error cuando se vio con claridad.
  */
-export function createLevel2({ ringRadius }) {
+/** `trips`: cuántas veces van y regresan los aros. */
+export function createLevel2({ ringRadius, radius = CIRCLE_RADIUS, trips = 1, paceMs = LEVEL2_TARGET_MS / PASSES }) {
+  const circleAt = (p) => circleNear(p, radius);
   const near = ringRadius + NEAR, far = ringRadius + FAR;
   const rings = [];
   const lastHand = { left: null, right: null };
   const legs = [];
-  let phase = 'go', errors = 0, over = null, finished = false;
+  let half = 0, errors = 0, over = null, finished = false;
   let startedAt = null, lastT = 0, pausedAt = null, pausedMs = 0;
   let frames = 0, handFrames = 0, heldFrames = 0, heldSeen = 0;
 
-  const giver = () => (phase === 'go' ? 'left' : 'right');
+  const phase = () => (half % 2 ? 'back' : 'go');
+  const giver = () => (half % 2 ? 'right' : 'left');
   const lost = () => rings.filter((r) => r.status === 'lost').length;
   const passes = () => rings.reduce((sum, r) => sum + r.count, 0);
   /** Los pases de un aro perdido ya no se harán. */
   const total = () => (rings.length ? rings.reduce((sum, r) => sum + r.count
-    + (r.status === 'lost' ? 0 : (r.done ? 0 : 1) + (phase === 'go' ? 1 : 0)), 0) : PASSES);
+    + (r.status === 'lost' ? 0 : (r.done ? 0 : 1) + (2 * trips - 1 - half)), 0) : PASSES * trips);
   const elapsed = () => (startedAt === null ? 0 : Math.max(0, lastT - startedAt - pausedMs));
 
   const newRing = (p, t) => ({
@@ -206,14 +209,14 @@ export function createLevel2({ ringRadius }) {
         return follow(r, o.seen, t, dt);
       });
       if (lost() >= MAX_LOST) over = 'lost';
-      else if (elapsed() > MAX_MS) over = 'time';
+      else if (elapsed() > MAX_MS * trips) over = 'time';
       if (over) return [...events, { type: 'over' }];
       if (rings.every((r) => r.done || r.status === 'lost')) {
-        if (phase === 'back') {
+        if (half === 2 * trips - 1) {
           finished = true;
           events.push({ type: 'finished' });
         } else {
-          phase = 'back';
+          half++;
           for (const r of rings) r.done = false;
           events.push({ type: 'turn' });
         }
@@ -228,9 +231,9 @@ export function createLevel2({ ringRadius }) {
       pausedAt = null;
     },
     state: () => ({
-      phase, giver: giver(), errors, finished, over, passes: passes(), total: total(), legs,
+      phase: phase(), giver: giver(), errors, finished, over, passes: passes(), total: total(), legs,
       elapsedMs: elapsed(),
-      targetMs: (LEVEL2_TARGET_MS * total()) / PASSES,
+      targetMs: paceMs * total(),
       pathMm: legs.reduce((sum, l) => sum + l.lengthMm, 0),
       idealMm: legs.reduce((sum, l) => sum + l.straightMm, 0),
       rings: rings.map(({ x, y, status, done, mustReturn }) => ({ x, y, status, done, mustReturn })),

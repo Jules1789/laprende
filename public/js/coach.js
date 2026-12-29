@@ -24,6 +24,17 @@ const TIPS = {
     pauses: 'Te detuviste entre blancos. Ubica el siguiente y muévete sin parar.',
     detour: ({ hand, number }) => `Tu pinza ${NAMES[hand]} dio un rodeo hacia el blanco ${number}. La próxima vez, ve directo.`,
   },
+  5: {
+    errors: 'Una pinza se salió antes de que llegara la otra. Colócala, déjala quieta y mira a la que falta.',
+    economy: 'Tus pinzas recorrieron de más. Muévelas al mismo tiempo y directo a su círculo.',
+    pauses: 'Te detuviste entre pares. Ubica los dos círculos y mueve las dos pinzas a la vez.',
+    detour: ({ hand, number }) => `Tu pinza ${NAMES[hand]} dio un rodeo hacia el par ${number}. La próxima vez, ve directo.`,
+  },
+  6: {
+    errors: 'El círculo se te escapó. Mira la línea que va adelante para anticiparte.',
+    economy: 'La punta fue y vino dentro del círculo. Síguelo con un movimiento parejo.',
+    pauses: 'Te detuviste a medio recorrido. Acompaña al círculo sin parar.',
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */

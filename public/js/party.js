@@ -1,9 +1,11 @@
 import { MINIGAMES } from './minigames.js';
 
 const AWARDS = [3, 2, 1, 0];
+/** Nivel del primer minijuego; cada uno de los siguientes sube uno. */
+export const DIFFICULTIES = [['Fácil', 1], ['Media', 4], ['Difícil', 8]];
 
 /** Torneo de 2 a 4 jugadores por turnos, con los minijuegos en orden al azar. */
-export function createParty(players, random = Math.random) {
+export function createParty(players, random = Math.random, base = 1) {
   const games = MINIGAMES.map((game) => ({ game, order: random(), seed: Math.floor(random() * 2 ** 31) })).sort((a, b) => a.order - b.order);
   const rounds = games.map(() => []);
   let turn = 0;
@@ -23,11 +25,12 @@ export function createParty(players, random = Math.random) {
 
   return {
     players,
+    base,
     finished,
     /** A quién le toca y qué juega. */
     turn() {
       const round = Math.floor(turn / players), { game, seed } = games[round];
-      return { game, seed, player: (turn % players) + 1, round: round + 1, rounds: games.length };
+      return { game, seed, grade: base + round, player: (turn % players) + 1, round: round + 1, rounds: games.length };
     },
     /** Devuelve true si con esto terminó el minijuego para todos. */
     record(points) {

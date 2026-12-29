@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MINIGAMES, seeded } from '../public/js/minigames.js';
-import { player } from './play.js';
+import { player, cameraShake } from './play.js';
+import { EVERY_GRADE } from '../public/js/grades.js';
 
 const make = (id, seed = 7) => MINIGAMES.find((g) => g.id === id).create(seeded(seed));
 
@@ -50,4 +51,17 @@ test('Memoria: una luz equivocada no suma y empieza otra secuencia', () => {
   assert.ok(p.events.includes('bad'));
   assert.equal(game.state().points, 0);
   assert.equal(game.state().phase, 'show');
+});
+test('los 10 niveles de cada minijuego se pueden superar, aun con temblor', () => {
+  for (const { id, goals, create } of MINIGAMES) {
+    assert.equal(goals.length, EVERY_GRADE.length);
+    for (const grade of EVERY_GRADE) {
+      const points = [1, 2, 3, 4, 5].map((s) => {
+        const game = create(seeded(s * 31), grade), p = player(game, { speed: 70, shake: cameraShake(seeded(s)) });
+        p.until('finished', 50000);
+        return game.state().points;
+      }).sort((a, b) => a - b);
+      assert.ok(points[2] >= goals[grade - 1], `${id} ${grade}: ${points} de ${goals[grade - 1]}`);
+    }
+  }
 });

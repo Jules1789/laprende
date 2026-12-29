@@ -1,4 +1,5 @@
-const JITTER_MM = 1.5;
+import { createOdometer } from './odometer.js';
+
 const LOST_MS = 200;
 const STUCK_MM = 5;
 const STUCK_MS = 2000;
@@ -9,8 +10,8 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Acumula recorrido, pausas y visibilidad de ambas pinzas, en mm. */
 export function createMotion() {
   const track = {
-    left: { path: 0, seen: 0, last: null, lastSeen: 0 },
-    right: { path: 0, seen: 0, last: null, lastSeen: 0 },
+    left: { path: createOdometer(), seen: 0, lastSeen: null },
+    right: { path: createOdometer(), seen: 0, lastSeen: null },
   };
   let frames = 0, pauses = 0;
   let still = null; // { since, lastSeen, anchors, counted }
@@ -19,9 +20,8 @@ export function createMotion() {
     if (!point) return;
     const h = track[hand];
     h.seen++;
-    if (!h.last || t - h.lastSeen > LOST_MS) h.last = point;
-    const step = distance(h.last, point);
-    if (step >= JITTER_MM) { h.path += step; h.last = point; }
+    if (h.lastSeen !== null && t - h.lastSeen > LOST_MS) h.path.jump(point);
+    else h.path.add(point);
     h.lastSeen = t;
   }
 
@@ -46,7 +46,7 @@ export function createMotion() {
     summary() {
       const ratio = (k) => (frames ? track[k].seen / frames : 0);
       return {
-        pathMm: { left: track.left.path, right: track.right.path },
+        pathMm: { left: track.left.path.length(), right: track.right.path.length() },
         pauses,
         visibleRatio: { left: ratio('left'), right: ratio('right') },
       };

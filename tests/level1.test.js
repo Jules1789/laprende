@@ -32,8 +32,14 @@ test('exige mantener la punta 300 ms', () => {
 test('salir del blanco reinicia la permanencia', () => {
   const g = createLevel1(T);
   g.update(enA, 0);
+  g.update({ left: { x: 80, y: 50 }, right: null }, 100);
   g.update({ left: { x: 80, y: 50 }, right: null }, 200);
   assert.deepEqual(g.update(enA, 300), []);
+});
+test('un brinco de un solo cuadro no reinicia la permanencia', () => {
+  const g = createLevel1(T);
+  g.update(enA, 0); g.update({ left: { x: 65, y: 50 }, right: null }, 150); g.update(enA, 200);
+  assert.deepEqual(g.update(enA, 300), ['hit']);
 });
 test('un parpadeo de la detección no reinicia la permanencia', () => {
   const g = createLevel1(T);

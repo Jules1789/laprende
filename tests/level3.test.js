@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLevel3, LANES } from '../public/js/level3.js';
+import { createLevel3 } from '../public/js/level3.js';
+import { LANES } from '../public/js/lanes.js';
 import { player } from './play.js';
 
 test('los caminos caben en la hoja y alternan de mano', () => {

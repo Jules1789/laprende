@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLevel2, CIRCLES, circleAt, LEVEL2_TARGET_MS, MAX_MS } from '../public/js/level2.js';
+import { createLevel2, CIRCLES, circleNear, LEVEL2_TARGET_MS, MAX_MS } from '../public/js/level2.js';
 
 const RADIUS = 12;
 const AWAY = { left: { x: 20, y: 148 }, right: { x: 180, y: 148 } };
 
 /** Mesa simulada: las pinzas llevan los aros en línea recta a 30 cuadros por segundo. */
-function table() {
-  const level = createLevel2({ ringRadius: RADIUS });
+function table(settings = {}) {
+  const level = createLevel2({ ringRadius: RADIUS, ...settings });
   const rings = CIRCLES.left.map((c) => ({ x: c.x, y: c.y, seen: true }));
   const hands = { left: { ...AWAY.left }, right: { ...AWAY.right } };
   const hidden = { left: false, right: false };
@@ -47,8 +47,8 @@ test('hay seis círculos por lado, separados y dentro de la hoja', () => {
   for (const side of ['left', 'right']) assert.equal(CIRCLES[side].length, 6);
   const all = [...CIRCLES.left, ...CIRCLES.right];
   all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 40)));
-  assert.equal(circleAt({ x: CIRCLES.right[0].x + 14, y: CIRCLES.right[0].y }).side, 'right');
-  assert.equal(circleAt({ x: 100, y: 75 }), null);
+  assert.equal(circleNear({ x: CIRCLES.right[0].x + 14, y: CIRCLES.right[0].y }).side, 'right');
+  assert.equal(circleNear({ x: 100, y: 75 }), null);
 });
 
 test('un pase limpio cuenta y no deja errores', () => {
@@ -229,4 +229,19 @@ test('la pausa detiene el reloj', () => {
   level.resume(60000);
   level.update(still, 61000);
   assert.equal(level.state().elapsedMs, 3000);
+});
+test('con dos vueltas son 24 pases, sin errores y con su propia meta', () => {
+  const { level, pass, events } = table({ trips: 2, radius: 11, paceMs: 5000 });
+  for (let half = 0; half < 4; half++) {
+    assert.equal(level.state().finished, false);
+    for (let i = 0; i < 6; i++) pass(i, CIRCLES[half % 2 ? 'left' : 'right'][i], half % 2 ? 'right' : 'left');
+  }
+  const s = level.state();
+  assert.deepEqual([s.passes, s.total, s.errors, s.finished, s.targetMs], [24, 24, 0, true, 120000]);
+  assert.equal(events.filter((e) => e === 'turn').length, 3);
+});
+test('con círculos más chicos, quedar en la orilla ya no vale', () => {
+  const { level, pass } = table({ radius: 11 }), { x, y } = CIRCLES.right[0];
+  pass(0, { x: x + 13, y });
+  assert.equal(level.state().errors, 1);
 });

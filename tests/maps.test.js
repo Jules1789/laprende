@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { laneMap, podiumSvg } from '../public/js/map.js';
-import { LANES } from '../public/js/level3.js';
+import { LANES } from '../public/js/lanes.js';
 import { loadPoints, savePoints } from '../public/js/records.js';
 
 test('el mapa del nivel 3 dibuja caminos, recorrido y salidas', () => {

@@ -35,7 +35,7 @@ button, .button {
 button:hover, .button:hover { background: var(--paper); }
 button.primary { background: var(--mark); border-color: var(--mark); color: #fff; }
 button.primary:hover { background: var(--mark-deep); }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 button:disabled { opacity: .6; cursor: default; }
 
 .stars { display: flex; gap: 2px; }
@@ -57,8 +57,6 @@ button:disabled { opacity: .6; cursor: default; }
 #records li { display: flex; justify-content: space-between; gap: 12px; counter-increment: nivel; }
 #records li > span:first-child::before { content: counter(nivel) '. '; font-weight: 700; }
 #records .best { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: .9375rem; white-space: nowrap; }
-#records .stars svg { width: 16px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 
 .pair { display: flex; gap: 8px; }
@@ -71,9 +69,10 @@ button:disabled { opacity: .6; cursor: default; }
 }
 #progress header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 #progress h1 { font-size: 1.75rem; outline: none; }
-#progress-levels { margin-left: auto; align-items: center; color: var(--soft); }
-#progress-levels button { min-width: 48px; }
-#progress-levels [aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: #fff; }
+#progress-levels {
+  margin-left: auto; min-width: 0; max-width: 300px; min-height: 48px; padding: 0 12px;
+  border: 1.5px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600;
+}
 #progress h2 { font-size: 1rem; }
 .progress-grid { display: grid; gap: 24px; }
 .progress-grid section { min-width: 0; }
@@ -165,6 +164,13 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 #panel-rows .head { color: var(--ink); font-weight: 700; border-top: 1px solid var(--line); }
 #panel-rows .head ~ dt:not(.head) { padding-left: 14px; }
 #panel-rows .weak { color: var(--mark); font-weight: 700; }
+/* Los 10 niveles de un ejercicio */
+#panel-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+#panel-grid button { flex-direction: column; gap: 1px; min-height: 52px; padding: 2px; line-height: 1.2; }
+#panel-grid b { font-size: 1.125rem; }
+#panel-grid small { font-size: .75rem; font-weight: 600; color: var(--soft); white-space: nowrap; }
+#panel-grid .stars svg { width: 15px; }
+#panel-grid .next { border-color: var(--mark); border-width: 3px; }
 #panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 #panel-actions button { flex: 1 1 auto; padding: 0 16px; }
 

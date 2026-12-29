@@ -1,3 +1,5 @@
+import { createOdometer } from './odometer.js';
+
 const JITTER_MM = 1.5;
 const LOST_MS = 200;
 /** Margen de recorrido: hasta 1.5 veces la línea recta se considera directo. */
@@ -15,7 +17,7 @@ function offLine(p, a, b) {
 
 /** Guarda por dónde pasó cada pinza, solo mientras dura el intento. */
 export function createRoute() {
-  const hand = () => ({ lines: [], leg: [], length: 0, last: null, lastSeen: 0 });
+  const hand = () => ({ lines: [], leg: [], length: createOdometer(), last: null, lastSeen: 0 });
   const tracks = { left: hand(), right: hand() };
   const legs = [];
 
@@ -28,14 +30,14 @@ export function createRoute() {
           // Lo que no se vio no se inventa: empieza otra línea y otro tramo.
           h.lines.push([p]);
           h.leg = [p];
-          h.length = 0;
+          h.length.restart(p);
           h.last = p;
         } else if (distance(h.last, p) >= JITTER_MM) {
-          h.length += distance(h.last, p);
           h.lines.at(-1).push(p);
           h.leg.push(p);
           h.last = p;
         }
+        h.length.add(p);
         h.lastSeen = t;
       }
     },
@@ -43,7 +45,7 @@ export function createRoute() {
     restart(hand) {
       const h = tracks[hand];
       h.leg = h.last ? [h.last] : [];
-      h.length = 0;
+      if (h.last) h.length.restart(h.last);
     },
     /** Cierra el tramo de la pinza que acertó el blanco. */
     hit(target, number) {
@@ -52,10 +54,10 @@ export function createRoute() {
       const from = h.leg[0];
       legs.push({
         hand: target.hand, number, from, to: { x: target.x, y: target.y },
-        points: h.leg, lengthMm: h.length, straightMm: distance(from, target),
+        points: h.leg, lengthMm: h.length.length(), straightMm: distance(from, target),
       });
       h.leg = [h.last];
-      h.length = 0;
+      h.length.restart(h.last);
     },
     summary: () => ({ lines: { left: tracks.left.lines, right: tracks.right.lines }, legs }),
   };

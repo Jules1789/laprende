@@ -33,9 +33,10 @@ export function createDemo() {
 
   let rings = null, passes = null;
 
-  /** Nivel 2: una pinza por aro toma, lleva al centro, entrega y se aparta. */
+  /** Transferencia: una pinza por aro toma, lleva al centro, entrega y se aparta. */
   function* transfer() {
-    for (const [giver, receiver] of [['left', 'right'], ['right', 'left']]) {
+    for (let half = 0; ; half++) { // el juego decide cuántas vueltas son
+      const [giver, receiver] = half % 2 ? ['right', 'left'] : ['left', 'right'];
       for (let i = 0; i < rings.length; i++) {
         yield { [giver]: rings[i], [receiver]: HOMES[receiver] };
         yield { [giver]: MIDDLE[giver], [receiver]: HOMES[receiver], holder: giver, ring: i };
@@ -46,7 +47,6 @@ export function createDemo() {
       }
       yield { ...HOMES, wait: TURN_MS };
     }
-    while (true) yield { ...HOMES };
   }
   let step = null, waited = 0, stuckMs = 0;
   function pass(dt) {

@@ -19,9 +19,9 @@ const svg = (label, content) => `<svg viewBox="-3 -3 ${SHEET.width + 6} ${SHEET.
   + `<rect class="sheet" width="${SHEET.width}" height="${SHEET.height}"/>${content}</svg>`;
 
 /** Nivel 2: por dónde viajó cada aro, con el color de la pinza que lo tomó. */
-export function transferMap({ legs, detour }) {
+export function transferMap({ legs, detour, radius = CIRCLE_RADIUS }) {
   const slots = [...CIRCLES.left, ...CIRCLES.right]
-    .map((c) => `<circle class="slot" cx="${c.x}" cy="${c.y}" r="${CIRCLE_RADIUS}"/>`).join('');
+    .map((c) => `<circle class="slot" cx="${c.x}" cy="${c.y}" r="${radius}"/>`).join('');
   const routes = ['left', 'right'].map((hand) => legs.filter((l) => l.hand === hand && l.points.length > 1))
     .map((all, i) => (all.length ? `<path class="route ${i ? 'right' : 'left'}" pathLength="1" d="${all.map((l) => path(l.points)).join('')}"/>` : ''));
   const { direct, mark } = detourMarks(detour);
@@ -35,13 +35,13 @@ export function mapSvg({ targets, done, lines, detour }) {
     .map((all, i) => (all.length
       ? `<path class="route ${i ? 'right' : 'left'}" pathLength="1" d="${all.map(path).join('')}"/>` : ''));
   const dots = targets.map((t, i) => `<g class="dot ${t.hand}${i < done ? '' : ' pending'}">`
-    + `<circle cx="${n(t.x)}" cy="${n(t.y)}" r="6.5"/><text x="${n(t.x)}" y="${n(t.y) + 2.7}">${i + 1}</text></g>`);
+    + `<circle cx="${n(t.x)}" cy="${n(t.y)}" r="6.5"/><text x="${n(t.x)}" y="${n(t.y) + 2.7}">${t.number ?? i + 1}</text></g>`);
   const { direct, mark } = detourMarks(detour);
   const label = `Recorrido de las dos pinzas sobre la hoja${detour ? `, con el rodeo hacia el blanco ${detour.number} encerrado` : ''}`;
   return svg(label, `${direct}${routes.join('')}${dots.join('')}${mark}`);
 }
 
-/** Nivel 3: los caminos, por dónde pasó cada punta y dónde se salió. */
+/** Los caminos, por dónde pasó cada punta y dónde se salió. */
 export function laneMap({ lanes, traces, slips }) {
   const roads = lanes.map((l) => `<path class="lane" d="${path(l.points)}"/>`).join('');
   const routes = ['left', 'right'].map((hand, i) => {

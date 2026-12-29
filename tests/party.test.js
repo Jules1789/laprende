@@ -25,3 +25,8 @@ test('dice quién ganó, también con empate', () => {
   assert.deepEqual(play([[5, 1], [5, 1], [1, 5]]), [1]);
   assert.deepEqual(play([[5, 1], [1, 5], [3, 3]]), [1, 2]);
 });
+test('cada minijuego del torneo sube un nivel y todos juegan el mismo', () => {
+  const party = createParty(2, seeded(3), 8), grades = [];
+  while (!party.finished()) { grades.push(party.turn().grade); party.record(1); }
+  assert.deepEqual(grades, [8, 8, 9, 9, 10, 10]);
+});

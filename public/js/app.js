@@ -6,7 +6,7 @@ import { createMotion } from './motion.js';
 import { makeTargets, createLevel1 } from './level1.js';
 import { createCountdown } from './countdown.js';
 import { createLossWatch, judgeTest, MIN_FPS, MIN_DETECTION } from './tracking.js';
-import { score, LEVEL1_TARGET_MS, PRECISION_WEIGHTS } from './scoring.js';
+import { score, PRECISION_WEIGHTS } from './scoring.js';
 import { loadRecord, saveRecord, loadPoints, savePoints } from './records.js';
 import { addAttempt } from './history.js';
 import { createProgressScreen } from './progress.js';
@@ -14,11 +14,11 @@ import { createRoute, detourExcess, findDetour } from './route.js';
 import { mapSvg, transferMap, laneMap, podiumSvg } from './map.js';
 import { coach, nextGoal } from './coach.js';
 import { createTransfer, transferNotice } from './transfer.js';
-import { CIRCLES, CIRCLE_RADIUS } from './level2.js';
-import { createLevel3, LEVEL3_TARGET_MS } from './level3.js';
-import { createLevel4, makeRounds, LEVEL4_TARGET_MS } from './level4.js';
+import { CIRCLES } from './level2.js';
+import { EXERCISES, LEVELS as ALL_LEVELS } from './exercises.js';
+import { GRADES, EVERY_GRADE } from './grades.js';
 import { MINIGAMES, seeded } from './minigames.js';
-import { createParty } from './party.js';
+import { createParty, DIFFICULTIES } from './party.js';
 import { createPen } from './pen.js';
 import { createSound } from './sound.js';
 import { startCamera, stopCamera, setTorch, cameraErrorMessage } from './camera.js';
@@ -44,21 +44,9 @@ const smallCtx = small.getContext('2d', { willReadFrequently: true });
 
 const demo = new URLSearchParams(location.search).has('demo') ? createDemo() : null;
 // La demostración no debe pisar el récord de quien practica.
-const LEVELS = [
-  { title: 'Conoce tus pinzas', offer: offerLevel, repeat: () => getReady(beginLevel, { back: offerLevel }) },
-  { title: 'Transferencia', offer: offerTransfer, repeat: beginPlacing },
-  {
-    title: 'Sigue el camino', targetMs: LEVEL3_TARGET_MS, create: () => createLevel3(),
-    text: 'Pon la punta en el inicio y recorre el camino hasta la meta, sin salirte. Son cuatro, y cada uno indica con qué pinza. Si te sales, regresa al punto que brilla. Ve despacio en las curvas.',
-  },
-  {
-    title: 'Sostén y trabaja', targetMs: LEVEL4_TARGET_MS, create: () => createLevel4(makeRounds()),
-    text: 'Una pinza sostiene dentro de su círculo mientras la otra toca tres blancos. Después cambian de papel. Si la que sostiene se sale, los blancos esperan a que regrese.',
-  },
-].map((level, i) => ({
-  offer: () => offerSteps(i + 1), repeat: () => getReady(() => beginSteps(i + 1), { back: () => offerSteps(i + 1) }),
-  ...level, name: `Nivel ${i + 1}`, key: `nivel${i + 1}${demo ? '-demo' : ''}`,
-}));
+const suffix = demo ? '-demo' : '';
+const LEVELS = ALL_LEVELS.map((l) => ({ ...l, key: l.key + suffix }));
+const levelsOf = (exercise) => LEVELS.filter((l) => l.exercise === exercise);
 const storage = (() => { try { return localStorage; } catch { return null; } })();
 
 // home | corners | scan | idle | countdown | test | place | level | paused | result
@@ -76,11 +64,12 @@ let tracker = null;         // resultado del escaneo: { hands, find }
 let frames = 0;
 let pointer = null;         // dedo sobre la imagen, en píxeles del cuadro reducido
 let test = null, level = null, motion = null;
-let number = 1;             // nivel que se juega; 0 en los minijuegos
-let mini = null;            // minijuego en curso
+let number = 1;             // ejercicio que se juega (su `id`); 0 en los minijuegos
+let current = LEVELS[0];    // nivel que se juega
+let mini = null;            // minijuego en curso: { game, grade }
 let party = null;           // torneo en curso
 let bursts = [];            // «+1» que suben desde donde se ganó
-const transfer = createTransfer(); // nivel 2; recuerda el color de los aros
+const transfer = createTransfer(); // recuerda el color de los aros
 let targets = [], route = null; // para el mapa del resultado; no se guarda
 let watch = null;           // pinzas que se dejaron de ver
 let lossShown = false, noticeUntil = 0;
@@ -109,7 +98,7 @@ const starsHtml = (n) => `<div class="stars" role="img" aria-label="${n} de 3 es
   `<svg viewBox="0 0 48 46" aria-hidden="true"><path class="star${i <= n ? ' on' : ''}" d="M24 3l6.4 13.6 14.6 2-10.7 10.3L37 44 24 36.6 11 44l2.7-15.1L3 18.6l14.6-2z"/></svg>`).join('')}</div>`;
 
 /** rows: [nombre, valor, clase]. Con `map` el panel ocupa toda la pantalla. */
-function showPanel({ title, text = '', stars = null, goal = '', isRecord = false, rows = [], map = '', legend = true, primary = 0, actions }) {
+function showPanel({ title, text = '', stars = null, goal = '', isRecord = false, grid = null, rows = [], map = '', legend = true, primary = 0, actions }) {
   showPrompt('');
   $('hud').hidden = $('tools').hidden = $('count').hidden = true;
   $('panel').className = `${map ? 'result' : ''}${stars === null ? '' : ' scored'}`;
@@ -130,6 +119,15 @@ function showPanel({ title, text = '', stars = null, goal = '', isRecord = false
     dd.className = kind;
     return [dt, dd];
   }));
+  $('panel-grid').hidden = !grid;
+  $('panel-grid').replaceChildren(...(grid ?? []).map(({ grade, stars, note = '', next, run }) => {
+    const button = document.createElement('button');
+    button.className = next ? 'next' : '';
+    button.innerHTML = `<b>${grade}</b>${stars === undefined ? `<small>${note}</small>` : starsHtml(stars)}`;
+    button.setAttribute('aria-label', `Nivel ${grade}, ${stars === undefined ? note : `${stars} de 3 estrellas`}`);
+    button.addEventListener('click', () => { $('panel').hidden = true; run(); });
+    return button;
+  }));
   $('panel-actions').replaceChildren(...actions.map(([label, run], i) => {
     const button = document.createElement('button');
     button.textContent = label;
@@ -144,11 +142,13 @@ function showPanel({ title, text = '', stars = null, goal = '', isRecord = false
 
 const progressScreen = createProgressScreen({ storage, levels: LEVELS, demo: Boolean(demo), onClose: goHome });
 
+const starsIn = (level) => loadRecord(storage, level.key)?.stars ?? 0;
+const passed = (exercise) => levelsOf(exercise).filter(starsIn).length;
+
 function renderRecord() {
-  $('records').replaceChildren(...LEVELS.map(({ name, title, key }) => {
-    const record = loadRecord(storage, key), item = document.createElement('li');
-    item.innerHTML = `<span><span class="sr">${name}: </span>${title}</span>${record
-      ? `<span class="best">${starsHtml(record.stars)}${record.percent} %</span>` : '<span class="best">Sin récord</span>'}`;
+  $('records').replaceChildren(...EXERCISES.map((exercise) => {
+    const item = document.createElement('li'), done = passed(exercise);
+    item.innerHTML = `<span>${exercise.title}</span><span class="best">${done ? `${done} de ${GRADES}` : 'Sin empezar'}</span>`;
     return item;
   }));
   $('progress-open').hidden = !progressScreen.available();
@@ -428,7 +428,7 @@ function updateTest(hands, t) {
       ['Cuadros por segundo', `${Math.floor(fps)}${verdict.slow ? ` (mínimo ${MIN_FPS})` : ''}`, verdict.slow ? 'bad' : ''],
     ],
     actions: verdict.ok
-      ? [goOn('Elegir nivel'), again, ['Recalibrar', beginCalibration]]
+      ? [goOn('Elegir ejercicio'), again, ['Recalibrar', beginCalibration]]
       : [again, ['Escanear otra vez', () => offerScan()], goOn('Jugar de todos modos')],
   });
 }
@@ -446,7 +446,7 @@ function testAdvice({ slow, lost, still }) {
 
 // ---------- Elegir ----------
 
-/** Prepara la pantalla para ofrecer un nivel, o los minijuegos con 0. */
+/** Prepara la pantalla para ofrecer un ejercicio, o los minijuegos con 0. */
 function choose(n) {
   mode = 'idle';
   number = n;
@@ -457,39 +457,59 @@ const goOn = (label) => (party ? ['Continuar torneo', offerTurn] : [label, offer
 
 function offerMenu() {
   choose(1);
-  const pending = LEVELS.findIndex(({ key }) => !loadRecord(storage, key)?.stars);
+  const pending = EXERCISES.findIndex((exercise) => passed(exercise) < GRADES);
   showPanel({
     title: 'Elige qué practicar',
-    text: 'El Nivel 2 necesita seis aros de color. Los demás, solo tus pinzas.',
-    primary: pending < 0 ? LEVELS.length : pending,
+    text: 'Cada ejercicio tiene 10 niveles. Solo Transferencia necesita aros de color.',
+    primary: pending < 0 ? EXERCISES.length : pending,
     actions: [
-      ...LEVELS.map(({ title, offer }, i) => [`${i + 1}. ${title}`, offer]),
+      ...EXERCISES.map((exercise) => [exercise.title, () => offerExercise(exercise)]),
       ['Minijuegos', offerMinigames], ['Recalibrar', beginCalibration], ['Inicio', goHome],
     ],
   });
 }
 
-/** Tras un resultado. Con estrellas, lo primero es avanzar. */
-function afterLevel(n, stars = 0) {
-  const next = n < LEVELS.length ? ['Siguiente nivel', unlessMoved(LEVELS[n].offer)] : ['Minijuegos', unlessMoved(offerMinigames)];
-  const repeat = ['Repetir', unlessMoved(LEVELS[n - 1].repeat)];
-  return [...(stars ? [next, repeat] : [repeat, next]), ['Niveles', unlessMoved(offerMenu)], ['Inicio', goHome]];
-}
-
-// ---------- Nivel 1 ----------
-
-function offerLevel() {
-  choose(1);
+function offerExercise(exercise) {
+  choose(exercise.id);
+  const all = levelsOf(exercise), next = all.find((l) => !starsIn(l)) ?? all.at(-1);
   showPanel({
-    title: 'Nivel 1: Conoce tus pinzas',
-    text: 'Lleva a cada blanco la pinza que indica su letra: I izquierda, D derecha. Mantén la punta ahí un instante. Importa más hacerlo bien que rápido.',
-    actions: [['Empezar', LEVELS[0].repeat], ['Niveles', offerMenu]],
+    title: exercise.title,
+    text: `Superas un nivel con 1 estrella. Llevas ${passed(exercise)} de ${GRADES}.`,
+    grid: all.map((l) => ({ grade: l.grade, stars: starsIn(l), next: l === next, run: () => offerLevel(l) })),
+    actions: [[`Jugar nivel ${next.grade}`, () => offerLevel(next)], ['Ejercicios', offerMenu]],
   });
 }
 
+function offerLevel(level) {
+  current = level;
+  choose(level.exercise.id);
+  showPanel({
+    title: level.name, text: level.text,
+    actions: [[number === 2 ? 'Acomodar los aros' : 'Empezar', () => startLevel(level)], ['Niveles', () => offerExercise(level.exercise)]],
+  });
+}
+
+function startLevel(level) {
+  current = level;
+  number = level.exercise.id;
+  if (number === 2) return beginPlacing();
+  getReady(number === 1 ? beginLevel : () => beginGame(level.exercise.create(level.settings, Math.random)), { back: () => offerLevel(level) });
+}
+
+/** Tras un resultado. Con estrellas, lo primero es avanzar. */
+function afterLevel(stars = 0) {
+  const level = current, following = LEVELS[LEVELS.indexOf(level) + 1];
+  const next = !following ? ['Minijuegos', unlessMoved(offerMinigames)]
+    : [following.grade > 1 ? 'Siguiente nivel' : 'Siguiente ejercicio', unlessMoved(() => offerLevel(following))];
+  const repeat = ['Repetir', unlessMoved(() => startLevel(level))];
+  return [...(stars ? [next, repeat] : [repeat, next]), ['Niveles', unlessMoved(() => offerExercise(level.exercise))], ['Inicio', goHome]];
+}
+
+// ---------- Conoce tus pinzas ----------
+
 function beginLevel() {
-  targets = makeTargets();
-  level = createLevel1(targets);
+  targets = makeTargets(Math.random, current.settings);
+  level = createLevel1(targets, current.settings);
   route = createRoute();
   motion = createMotion();
   play();
@@ -536,7 +556,7 @@ function updateLevel(hands, t) {
   }
   noticeLoss(hands, t);
   const s = level.state();
-  $('hud-count').textContent = `Blancos ${s.index}/10`;
+  $('hud-count').textContent = `Blancos ${s.index}/${targets.length}`;
   $('hud-time').textContent = `${Math.floor(s.elapsedMs / 1000)} s`;
   $('hud-errors').textContent = `Errores ${s.errors}`;
   if (events.includes('finished')) finishLevel();
@@ -553,14 +573,14 @@ function finishLevel() {
   const { pathMm, pauses } = motion.summary();
   level = null;
   mode = 'result';
-  const actions = afterLevel(1);
+  const actions = afterLevel();
 
   const { lines, legs } = route.summary();
   const map = (detour) => mapSvg({ targets, done: s.index, lines, detour });
   if (!s.finished) {
     return showPanel({
       title: 'Ejercicio incompleto',
-      text: `Llegaste a ${s.index} de 10 blancos. Complétalos para recibir estrellas.`,
+      text: `Llegaste a ${s.index} de ${targets.length} blancos. Complétalos para recibir estrellas.`,
       map: map(null),
       actions,
     });
@@ -569,19 +589,19 @@ function finishLevel() {
     return showPanel({ title: 'Seguimiento insuficiente', text: voidReason(s.visibleBy), actions });
   }
   const r = score({
-    finished: true, elapsedMs: s.elapsedMs, targetMs: LEVEL1_TARGET_MS,
+    finished: true, elapsedMs: s.elapsedMs, targetMs: current.settings.targetMs,
     pathMm: pathMm.left + pathMm.right, idealMm: s.idealMm,
     detourMm: detourExcess(legs), errors: s.errors, pauses,
   });
   const detour = findDetour(legs);
   showResult(r, {
-    detour, map, pauses, errors: s.errors, elapsedMs: s.elapsedMs, targetMs: LEVEL1_TARGET_MS,
+    detour, map, pauses, errors: s.errors, elapsedMs: s.elapsedMs, targetMs: current.settings.targetMs,
   });
 }
 
 /** Guarda el intento y muestra su calificación. */
 function showResult(r, { detour, map, pauses, errors, elapsedMs, targetMs }) {
-  const { key } = LEVELS[number - 1], seconds = Math.ceil(elapsedMs / 1000);
+  const { key } = current, seconds = Math.ceil(elapsedMs / 1000);
   const isRecord = saveRecord(storage, key, r);
   addAttempt(storage, key, {
     at: Date.now(), percent: r.percent, stars: r.stars, quality: r.quality, economy: r.parts.economy,
@@ -604,7 +624,7 @@ function showResult(r, { detour, map, pauses, errors, elapsedMs, targetMs }) {
       ['Velocidad', `${r.speed} %`, 'head'],
       [`Tiempo (meta: ${Math.round(targetMs / 1000)} s)`, `${seconds} s`, mark('speed')],
     ],
-    actions: afterLevel(number, r.stars),
+    actions: afterLevel(r.stars),
   });
   sound.stars(r.stars);
 }
@@ -615,20 +635,12 @@ function voidReason(visibleBy) {
   return `${who} de vista demasiado tiempo, así que este intento no cuenta. Agrega luz o recalibra.`;
 }
 
-// ---------- Nivel 2 ----------
-
-function offerTransfer() {
-  choose(2);
-  showPanel({
-    title: 'Nivel 2: Transferencia',
-    text: 'Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. Toma cada aro con la izquierda, pásalo en el aire a la derecha y déjalo en un círculo de su lado. Al terminar los seis, regrésalos. Importa más que no se caiga que ir rápido.',
-    actions: [['Acomodar los aros', beginPlacing], ['Niveles', offerMenu]],
-  });
-}
+// ---------- Transferencia ----------
 
 function beginPlacing() {
   level = null;
   transfer.end();
+  transfer.configure(current.settings);
   mode = 'place';
   noticeUntil = 0;
   $('hud').hidden = false;
@@ -654,7 +666,7 @@ function updatePlacing(t) {
   }
   const { placed, ready } = transfer.place(image, area, t);
   $('hud-count').textContent = `Aros ${placed}/6`;
-  if (ready) return getReady(beginTransfer, { back: offerTransfer });
+  if (ready) return getReady(beginTransfer, { back: () => offerLevel(current) });
   if (t > noticeUntil) {
     showPrompt(placed === 6 ? 'Los seis están en su lugar. Saca las manos y quita cualquier otro aro.'
       : `Veo ${placed} de 6 aros en su círculo. Si uno no cabe, usa otro más chico; si no se cuenta, tócalo.`);
@@ -703,13 +715,13 @@ function finishTransfer() {
   const { pauses } = motion.summary();
   level = null;
   mode = 'result';
-  const actions = afterLevel(2);
-  const map = (detour) => transferMap({ legs: s.legs, detour });
+  const actions = afterLevel();
+  const map = (detour) => transferMap({ legs: s.legs, detour, radius: current.settings.radius });
   if (!s.finished) {
-    const why = { lost: 'Dejé de ver dos aros. ', time: 'Pasaron cinco minutos. ' }[s.over] ?? '';
+    const why = { lost: 'Dejé de ver dos aros. ', time: 'Se acabó el tiempo. ' }[s.over] ?? '';
     return showPanel({
       title: 'Ejercicio incompleto',
-      text: `${why}Llegaste a ${s.passes} de 12 pases. Complétalos para recibir estrellas.`,
+      text: `${why}Llegaste a ${s.passes} de ${s.total} pases. Complétalos para recibir estrellas.`,
       map: map(null),
       actions,
     });
@@ -728,20 +740,9 @@ function finishTransfer() {
   showResult(r, { detour: findDetour(s.legs), map, pauses, errors: s.errors, elapsedMs: s.elapsedMs, targetMs: s.targetMs });
 }
 
-// ---------- Niveles 3 y 4 ----------
+// ---------- Los demás ejercicios ----------
 
-function offerSteps(n) {
-  choose(n);
-  const { name, title, text, repeat } = LEVELS[n - 1];
-  showPanel({ title: `${name}: ${title}`, text, actions: [['Empezar', repeat], ['Niveles', offerMenu]] });
-}
-
-function beginSteps(n) {
-  number = n;
-  beginGame(LEVELS[n - 1].create());
-}
-
-/** Niveles 3 y 4 y minijuegos: todos se manejan igual desde aquí. */
+/** Los ejercicios sin aros, del segundo en adelante, y los minijuegos: todos se manejan igual desde aquí. */
 function beginGame(game) {
   level = game;
   motion = createMotion();
@@ -773,12 +774,12 @@ function finishSteps() {
   const s = level.state(), { pauses } = motion.summary();
   level = null;
   mode = 'result';
-  const actions = afterLevel(number), lanes = number === 3;
-  const map = (detour) => (lanes ? laneMap(s) : mapSvg({ targets: s.targets, done: s.index, lines: s.lines, detour }));
+  const actions = afterLevel(), { settings: { targetMs }, exercise: { unit } } = current;
+  const map = (detour) => (s.lanes ? laneMap(s) : mapSvg({ targets: s.targets, done: s.done, lines: s.lines, detour }));
   if (!s.finished) {
     return showPanel({
       title: 'Ejercicio incompleto',
-      text: `Llegaste a ${s.index} de ${lanes ? '4 caminos' : `${s.targets.length} blancos`}. Complétalos para recibir estrellas.`,
+      text: `Llegaste a ${s.index} de ${s.total} ${unit}. Complétalos para recibir estrellas.`,
       map: map(null),
       actions,
     });
@@ -790,7 +791,7 @@ function finishSteps() {
       actions,
     });
   }
-  const { targetMs } = LEVELS[number - 1], legs = s.legs ?? [];
+  const legs = s.legs ?? [];
   const r = score({
     finished: true, elapsedMs: s.elapsedMs, targetMs, pathMm: s.pathMm, idealMm: s.idealMm,
     detourMm: detourExcess(legs), errors: s.errors, pauses, weights: PRECISION_WEIGHTS,
@@ -800,7 +801,9 @@ function finishSteps() {
 
 // ---------- Minijuegos ----------
 
-const pointsKey = ({ id }) => (demo ? `${id}-demo` : id);
+const pointsKey = ({ id }, grade) => `${id}${grade > 1 ? `-${grade}` : ''}${suffix}`;
+const best = (game, grade) => loadPoints(storage, pointsKey(game, grade));
+const beaten = (game, grade) => (best(game, grade) ?? 0) >= game.goals[grade - 1];
 const plural = (n) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
 
 function offerMinigames() {
@@ -808,30 +811,57 @@ function offerMinigames() {
   party = null;
   showPanel({
     title: 'Minijuegos',
-    text: 'Juega por tu récord o arma un torneo por turnos.',
-    rows: MINIGAMES.map((game) => [game.name, loadPoints(storage, pointsKey(game))])
-      .flatMap(([name, best]) => (best === null ? [] : [[name, `Récord: ${plural(best)}`]])),
-    actions: [['Torneo', offerParty], ...MINIGAMES.map((game) => [game.name, () => offerMini(game)]), ['Niveles', offerMenu]],
+    text: 'Cada uno tiene 10 niveles. Junta los puntos de la meta para superarlo, o arma un torneo por turnos.',
+    actions: [['Torneo', offerParty], ...MINIGAMES.map((game) => [game.name, () => offerMini(game)]), ['Ejercicios', offerMenu]],
   });
 }
 
-const startMini = (game, turn) => getReady(() => {
-  mini = game;
-  number = 0;
-  beginGame(game.create(turn ? seeded(turn.seed) : Math.random));
-}, { back: turn ? offerTurn : () => offerMini(game) });
-
 function offerMini(game) {
   choose(0);
-  showPanel({ title: game.name, text: game.rule, actions: [['Empezar', () => startMini(game)], ['Minijuegos', offerMinigames]] });
+  const next = EVERY_GRADE.find((g) => !beaten(game, g)) ?? GRADES;
+  showPanel({
+    title: game.name,
+    text: `Llevas ${EVERY_GRADE.filter((g) => beaten(game, g)).length} de ${GRADES} niveles.`,
+    grid: EVERY_GRADE.map((grade) => {
+      const points = best(game, grade);
+      return { grade, note: points === null ? 'Nuevo' : `${points} pts${beaten(game, grade) ? ' ✓' : ''}`, next: grade === next, run: () => offerMiniLevel(game, grade) };
+    }),
+    actions: [[`Jugar nivel ${next}`, () => offerMiniLevel(game, next)], ['Minijuegos', offerMinigames]],
+  });
 }
+
+function offerMiniLevel(game, grade) {
+  choose(0);
+  showPanel({
+    title: `${game.name}, nivel ${grade}`,
+    text: `${game.rule}${grade > 1 ? ` ${game.harder}` : ''} Meta: ${plural(game.goals[grade - 1])}.`,
+    actions: [['Empezar', () => startMini({ game, grade })], ['Niveles', () => offerMini(game)]],
+  });
+}
+
+const startMini = ({ game, grade }, turn) => getReady(() => {
+  mini = { game, grade };
+  number = 0;
+  beginGame(game.create(turn ? seeded(turn.seed) : Math.random, grade));
+}, { back: turn ? offerTurn : () => offerMiniLevel(game, grade) });
 
 function offerParty() {
   choose(0);
   showPanel({
     title: 'Torneo: ¿cuántos juegan?',
-    text: 'Son tres minijuegos en orden al azar. A todos les toca exactamente el mismo juego. En cada uno, el primer lugar gana 3 puntos de torneo, el segundo 2 y el tercero 1.',
-    actions: [...[2, 3, 4].map((n) => [`${n} jugadores`, () => { party = createParty(n); offerTurn(); }]), ['Minijuegos', offerMinigames]],
+    text: 'Son los tres minijuegos en orden al azar. A todos les toca exactamente el mismo juego. En cada uno, el primer lugar gana 3 puntos de torneo, el segundo 2 y el tercero 1.',
+    actions: [...[2, 3, 4].map((n) => [`${n} jugadores`, () => offerDifficulty(n)]), ['Minijuegos', offerMinigames]],
+  });
+}
+
+function offerDifficulty(players) {
+  showPanel({
+    title: 'Torneo: ¿qué dificultad?',
+    text: 'Cada minijuego sube un nivel respecto al anterior.',
+    actions: [
+      ...DIFFICULTIES.map(([name, base]) => [name, () => { party = createParty(players, Math.random, base); offerTurn(); }]),
+      ['Regresar', offerParty],
+    ],
   });
 }
 
@@ -840,8 +870,8 @@ function offerTurn() {
   const turn = party.turn(), { game, player, round, rounds } = turn;
   showPanel({
     title: `Jugador ${player}: ${game.name}`,
-    text: `Minijuego ${round} de ${rounds}. ${game.rule}`,
-    actions: [['Empezar', () => startMini(game, turn)], ['Salir del torneo', offerMinigames]],
+    text: `Minijuego ${round} de ${rounds}, nivel ${turn.grade}. ${game.rule}`,
+    actions: [['Empezar', () => startMini(turn, turn)], ['Salir del torneo', offerMinigames]],
   });
 }
 
@@ -850,18 +880,19 @@ function finishMini() {
   level = null;
   mode = 'result';
   if (party) return finishTurn(points);
-  const key = pointsKey(mini), best = loadPoints(storage, key), isRecord = savePoints(storage, key, points);
-  const game = mini;
+  const { game, grade } = mini, key = pointsKey(game, grade), goal = game.goals[grade - 1];
+  const before = loadPoints(storage, key), isRecord = savePoints(storage, key, points), won = points >= goal;
+  const next = ['Siguiente nivel', unlessMoved(() => offerMiniLevel(game, grade + 1))];
+  const repeat = ['Repetir', unlessMoved(() => startMini({ game, grade }))];
+  const more = grade < GRADES ? (won ? [next, repeat] : [repeat, next]) : [repeat];
   showPanel({
     title: plural(points),
-    text: isRecord ? (best === null ? 'Primer récord. Ahora supéralo.' : `¡Nuevo récord! El anterior era de ${plural(best)}.`)
-      : points === 0 ? 'Esta vez no hubo puntos. Inténtalo otra vez.' : `Tu récord es de ${plural(best)}.`,
-    actions: [
-      ['Repetir', unlessMoved(() => startMini(game))], ['Minijuegos', unlessMoved(offerMinigames)],
-      ['Niveles', unlessMoved(offerMenu)], ['Inicio', goHome],
-    ],
+    text: `${won ? `¡Superaste el nivel ${grade}!` : `La meta del nivel ${grade} es de ${plural(goal)}.`} ${
+      isRecord ? (before === null ? 'Es tu primer récord.' : `Nuevo récord: el anterior era de ${plural(before)}.`)
+        : before === null ? 'Inténtalo otra vez.' : `Tu récord es de ${plural(before)}.`}`,
+    actions: [...more, ['Niveles', unlessMoved(() => offerMini(game))], ['Inicio', goHome]],
   });
-  if (isRecord) sound.stars(3);
+  if (won || isRecord) sound.stars(won ? 3 : 1);
 }
 
 function finishTurn(points) {
@@ -883,7 +914,7 @@ function finishTurn(points) {
 }
 
 function showPodium() {
-  const winners = party.winners(), standings = party.standings(), { players } = party;
+  const winners = party.winners(), standings = party.standings(), { players, base } = party;
   party = null;
   showPanel({
     title: winners.length === 1 ? `¡Ganó el jugador ${winners[0]}!` : '¡Empate en primer lugar!',
@@ -892,7 +923,7 @@ function showPodium() {
     legend: false,
     rows: standings.map((s) => [`Jugador ${s.player}`, plural(s.total)]),
     actions: [
-      ['Revancha', unlessMoved(() => { party = createParty(players); offerTurn(); })],
+      ['Revancha', unlessMoved(() => { party = createParty(players, Math.random, base); offerTurn(); })],
       ['Minijuegos', unlessMoved(offerMinigames)], ['Inicio', goHome],
     ],
   });
@@ -907,7 +938,7 @@ function interrupt() {
     countdown = null;
     return back();
   }
-  if (mode === 'place') return offerTransfer();
+  if (mode === 'place') return offerLevel(current);
   if (mode === 'scan') return offerScan();
   if (mode === 'test') return offerTest();
   if (mode !== 'level' && mode !== 'countdown') return;
@@ -922,7 +953,7 @@ function restartGame() {
   $('hud').hidden = true;
   showPrompt('');
   if (number === 0) startMini(mini, party?.turn());
-  else LEVELS[number - 1].repeat();
+  else startLevel(current);
 }
 
 function showPause(text) {
@@ -1069,18 +1100,18 @@ function drawSheet(k) {
   ctx.stroke();
 }
 
-/** Nivel 2: los círculos van sobre la imagen, así que sirve cualquier hoja. */
+/** Transferencia: los círculos van sobre la imagen, así que sirve cualquier hoja. */
 function drawCircles() {
-  const playing = mode === 'level';
+  const playing = mode === 'level', { radius } = current.settings;
   for (const hand of playing ? HANDS : ['left']) {
     for (const circle of CIRCLES[hand]) {
-      pen.circle(circle, CIRCLE_RADIUS, { stroke: 'rgb(0 0 0 / .45)', width: 7 });
-      pen.circle(circle, CIRCLE_RADIUS, { stroke: pen.hand(hand), width: 4 });
+      pen.circle(circle, radius, { stroke: 'rgb(0 0 0 / .45)', width: 7 });
+      pen.circle(circle, radius, { stroke: pen.hand(hand), width: 4 });
     }
   }
   if (!playing) return;
   for (const ring of level.state().rings) {
-    if (ring.mustReturn) pen.circle(ring, CIRCLE_RADIUS + 3, { stroke: MARK, width: 8 });
+    if (ring.mustReturn) pen.circle(ring, radius + 3, { stroke: MARK, width: 8 });
   }
 }
 

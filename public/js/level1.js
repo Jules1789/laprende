@@ -1,5 +1,6 @@
 export const HIT_RADIUS_MM = 10;
 const HOLD_MS = 300;
+const SHAKE_MS = 100; // salirse menos que esto es temblor de la imagen
 const LOST_MS = 200;
 const MIN_GAP_MM = 40;
 const AREA = { minX: 20, maxX: 180, minY: 20, maxY: 130 };
@@ -7,7 +8,8 @@ const AREA = { minX: 20, maxX: 180, minY: 20, maxY: 130 };
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const other = (hand) => (hand === 'left' ? 'right' : 'left');
 
-export function makeTargets(random = Math.random, count = 10) {
+/** Con `shuffled` la mano ya no se alterna, pero nunca toca más de dos veces seguidas. */
+export function makeTargets(random = Math.random, { count = 10, radius = HIT_RADIUS_MM, shuffled = false } = {}) {
   const targets = [];
   for (let i = 0; i < count; i++) {
     const previous = targets[i - 1];
@@ -25,41 +27,51 @@ export function makeTargets(random = Math.random, count = 10) {
       x: previous.x < 100 ? AREA.maxX : AREA.minX,
       y: previous.y < 75 ? AREA.maxY : AREA.minY,
     };
-    targets.push({ ...p, hand: i % 2 ? 'right' : 'left' });
+    let hand = i % 2 ? 'right' : 'left';
+    if (shuffled) {
+      hand = random() < 0.5 ? 'left' : 'right';
+      if (i > 1 && targets[i - 1].hand === hand && targets[i - 2].hand === hand) hand = other(hand);
+    }
+    targets.push({ ...p, hand, radius });
   }
   return targets;
 }
 
 /** Mide cuánto lleva una punta sobre el blanco, tolerando parpadeos. */
-export function createHold() {
-  let since = null, lastSeen = 0, done = false;
-  const reset = () => { since = null; done = false; };
+export function createHold(holdMs = HOLD_MS) {
+  let since = null, lastSeen = 0, outSince = null, done = false;
+  const reset = () => { since = outSince = null; done = false; };
   return {
     reset,
-    progress: () => (since === null ? 0 : Math.min(1, (lastSeen - since) / HOLD_MS)),
+    progress: () => (since === null ? 0 : Math.min(1, (lastSeen - since) / holdMs)),
     /** true una sola vez por entrada, al cumplirse la permanencia. */
     update(point, target, t) {
       if (!point) {
         if (!done && t - lastSeen > LOST_MS) reset();
         return false;
       }
-      if (distance(point, target) > HIT_RADIUS_MM) { reset(); return false; }
+      if (distance(point, target) > (target.radius ?? HIT_RADIUS_MM)) {
+        outSince ??= t;
+        if (t - outSince >= SHAKE_MS) reset();
+        return false;
+      }
+      outSince = null;
       since ??= t;
       lastSeen = t;
-      if (done || t - since < HOLD_MS) return false;
+      if (done || t - since < holdMs) return false;
       done = true;
       return true;
     },
   };
 }
 
-export function createLevel1(targets) {
+export function createLevel1(targets, { holdMs = HOLD_MS } = {}) {
   let index = 0, errors = 0, idealMm = 0;
   let startedAt = null, lastT = 0, pausedAt = null, pausedMs = 0;
   const expected = { left: 0, right: 0 }, seen = { left: 0, right: 0 };
   const from = { left: null, right: null };
   const lastSeen = { left: 0, right: 0 };
-  const hit = createHold(), wrong = createHold();
+  const hit = createHold(holdMs), wrong = createHold(holdMs);
   const finished = () => index >= targets.length;
   const ratio = (hand) => (expected[hand] ? seen[hand] / expected[hand] : 1);
 

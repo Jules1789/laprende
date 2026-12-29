@@ -65,9 +65,10 @@ export function createPen(ctx) {
     },
     /** Blanco con la letra de su pinza; `hold` es cuánto falta de permanencia. */
     target(target, hold) {
-      pen.circle(target, HIT_RADIUS_MM, { fill: 'rgb(0 0 0 / .45)', stroke: HAND_COLORS[target.hand], width: 8 });
-      if (hold > 0) pen.circle(target, HIT_RADIUS_MM + 3, { stroke: MARK, width: 8, fraction: hold });
-      pen.text(target.hand === 'left' ? 'I' : 'D', target, 40);
+      const radius = target.radius ?? HIT_RADIUS_MM;
+      pen.circle(target, radius, { fill: 'rgb(0 0 0 / .45)', stroke: HAND_COLORS[target.hand], width: 8 });
+      if (hold > 0) pen.circle(target, radius + 3, { stroke: MARK, width: 8, fraction: hold });
+      pen.text(target.hand === 'left' ? 'I' : 'D', target, Math.min(40, 4 * radius));
     },
   };
   return pen;

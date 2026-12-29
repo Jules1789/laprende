@@ -1,5 +1,5 @@
 import { createRingFinder, createRingTracker, sampleRing } from './rings.js';
-import { createLevel2, circleAt, CIRCLES } from './level2.js';
+import { createLevel2, circleNear, CIRCLES } from './level2.js';
 import { SHEET } from './calibration.js';
 
 const READY_MS = 1000;
@@ -18,7 +18,7 @@ function grow(mask, width, out) {
 /** Une la cámara con las reglas del nivel 2: color del aro, acomodo y juego. */
 export function createTransfer() {
   let finder = null, tracker = null, level = null;
-  let since = null, observed = [], cover = null;
+  let since = null, observed = [], cover = null, settings = {};
 
   const onSheet = (p) => p.x > 0 && p.y > 0 && p.x < SHEET.width && p.y < SHEET.height;
 
@@ -28,13 +28,15 @@ export function createTransfer() {
     const largest = Math.max(0, ...seen.map((r) => r.pixels));
     const found = seen.filter((r) => r.pixels > 0.3 * largest); // lo muy chico es un reflejo
     for (const ring of found) {
-      const circle = circleAt(ring);
+      const circle = circleNear(ring, settings.radius);
       if (circle?.side === 'left' && !used.has(circle)) used.set(circle, ring);
     }
     return { count: used.size, all: used.size === RINGS && found.length === RINGS ? [...used.values()] : null };
   }
 
   return {
+    /** Medidas del nivel: { radius, trips, paceMs }. */
+    configure(next) { settings = next; since = null; },
     known: () => Boolean(finder),
     /** Aprende el color del aro tocado. Devuelve false si ahí no hay color. */
     tap(image, point) {
@@ -55,7 +57,7 @@ export function createTransfer() {
       const { all } = placed(image, area);
       if (!all) return false;
       tracker = createRingTracker(finder, all);
-      level = createLevel2({ ringRadius: tracker.radius });
+      level = createLevel2({ ...settings, ringRadius: tracker.radius });
       return true;
     },
     end() { tracker = level = null; },

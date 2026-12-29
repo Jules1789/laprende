@@ -1,4 +1,5 @@
 import { createClock } from './clock.js';
+import { ramp } from './grades.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const HANDS = ['left', 'right'];
@@ -39,8 +40,9 @@ function createGame(durationMs, { play, prompt = () => '', hint, draw, extra = (
 }
 const gain = (at, n) => ({ type: 'point', sound: 'hit', at, text: `+${n}` });
 
-const BUBBLE = 9, GERM_SHARE = 0.18;
-function bubbles(random) {
+function bubbles(random, grade) {
+  const BUBBLE = ramp(9, 7, grade, 0.5), GERM_SHARE = ramp(0.18, 0.36, grade, 0.02);
+  const rise = ramp(24, 38, grade), wait = ramp(1000, 650, grade);
   let items = [], next = 0;
   const near = (p, b) => p && distance(p, b) <= BUBBLE + 4;
   return createGame(30000, {
@@ -50,8 +52,8 @@ function bubbles(random) {
         const germ = random() < GERM_SHARE, hand = random() < 0.5 ? 'left' : 'right';
         // Cada letra sale más por su lado, pero no siempre.
         const x = 25 + 105 * random() + (hand === 'right' ? 45 : 0);
-        items.push({ kind: germ ? 'germ' : hand, x, base: x, y: 160, sway: 6.28 * random(), speed: 24 + 20 * pace + 8 * random() });
-        next = elapsed + 1000 - 400 * pace;
+        items.push({ kind: germ ? 'germ' : hand, x, base: x, y: 160, sway: 6.28 * random(), speed: rise + 20 * pace + 8 * random() });
+        next = elapsed + wait * (1 - 0.4 * pace);
       }
       items = items.filter((b) => {
         b.y -= (b.speed * step) / 1000;
@@ -94,8 +96,9 @@ function bubbles(random) {
   });
 }
 
-const SPOT = { from: 6, to: 17, lifeMs: 5000, sealMs: 400, most: 3 };
-function bleeding(random) {
+function bleeding(random, grade) {
+  const SPOT = { from: 6, to: 17, lifeMs: ramp(5000, 3400, grade), sealMs: ramp(400, 700, grade), most: ramp(3, 5, grade) };
+  const wait = ramp(1500, 1000, grade);
   let items = [], next = 0;
   const radius = (b) => SPOT.from + ((SPOT.to - SPOT.from) * b.age) / SPOT.lifeMs;
   return createGame(30000, {
@@ -105,7 +108,7 @@ function bleeding(random) {
         let p;
         do p = { x: 25 + 150 * random(), y: 25 + 100 * random() }; while (items.some((b) => distance(b, p) < 40));
         items.push({ ...p, age: 0, heat: 0 });
-        next = elapsed + 1500 - 600 * (elapsed / 30000);
+        next = elapsed + wait * (1 - 0.4 * (elapsed / 30000));
       }
       items = items.filter((b) => {
         b.age += step;
@@ -147,8 +150,9 @@ const PADS = [
   { hand: 'left', x: 35, y: 35 }, { hand: 'left', x: 75, y: 75 }, { hand: 'left', x: 35, y: 115 },
   { hand: 'right', x: 165, y: 35 }, { hand: 'right', x: 125, y: 75 }, { hand: 'right', x: 165, y: 115 },
 ];
-const PAD_RADIUS = 14, TOUCH_MS = 150, REST_MS = 400;
-function memory(random) {
+const TOUCH_MS = 150, REST_MS = 400;
+function memory(random, grade) {
+  const PAD_RADIUS = ramp(14, 11, grade, 0.5), shortest = ramp(2, 5, grade), tempo = ramp(1, 0.65, grade, 0.01);
   let sequence = [], phase = 'show', time = -600, index = 0, flash = null;
   const inside = { left: null, right: null }; // { pad, ms, used }
   /** Cada mano cambia siempre de luz: así repetir la misma no se confunde con quedarse quieta. */
@@ -166,8 +170,8 @@ function memory(random) {
     time = -700;
     index = 0;
   }
-  show(2, true);
-  const beat = () => Math.max(420, 750 - 50 * sequence.length);
+  show(shortest, true);
+  const beat = () => Math.max(300, tempo * Math.max(420, 750 - 50 * sequence.length));
   const lit = () => {
     if (phase !== 'show' || time < 0) return null;
     return time % beat() < 0.7 * beat() ? sequence[Math.floor(time / beat())] ?? null : null;
@@ -202,7 +206,7 @@ function memory(random) {
         flash = { pad: on.pad, ms: 250, bad: !right };
         if (!right) {
           events.push({ type: 'bad', sound: 'wrong', at: on.pad, text: 'No', bad: true });
-          show(Math.max(2, sequence.length - 1), true);
+          show(Math.max(shortest, sequence.length - 1), true);
           return events;
         }
         events.push({ type: 'pad', sound: `pad${PADS.indexOf(on.pad)}` });
@@ -232,8 +236,24 @@ function memory(random) {
   });
 }
 
+/**
+ * `create(random, grade)` arma el juego de un nivel. `goals`: puntos para darlo por
+ * superado. Son provisionales: cerca de la mitad de lo que logra un jugador automático.
+ */
 export const MINIGAMES = [
-  { id: 'burbujas', name: 'Burbujas', rule: 'Revienta cada burbuja con la pinza de su letra. No toques los gérmenes: quitan 2 puntos.', create: bubbles },
-  { id: 'sangrado', name: 'Control de daños', rule: 'Mantén la punta sobre cada sangrado hasta que se cierre. Si lo haces pronto vale 2 puntos; si crece del todo, pierdes 1.', create: bleeding },
-  { id: 'memoria', name: 'Memoria', rule: 'Mira las luces y repítelas en orden, cada una con la pinza de su letra. Cada secuencia es más larga y vale más.', create: memory },
+  {
+    id: 'burbujas', name: 'Burbujas', create: (random, grade = 1) => bubbles(random, grade), goals: [12, 12, 12, 12, 11, 11, 10, 10, 9, 9],
+    rule: 'Revienta cada burbuja con la pinza de su letra. No toques los gérmenes: quitan 2 puntos.',
+    harder: 'Más rápidas, más chicas y con más gérmenes.',
+  },
+  {
+    id: 'sangrado', name: 'Control de daños', create: (random, grade = 1) => bleeding(random, grade), goals: [20, 22, 24, 26, 28, 28, 28, 26, 24, 22],
+    rule: 'Mantén la punta sobre cada sangrado hasta que se cierre. Si lo haces pronto vale 2 puntos; si crece del todo, pierdes 1.',
+    harder: 'Crecen más pronto, salen más a la vez y tardan más en cerrar.',
+  },
+  {
+    id: 'memoria', name: 'Memoria', create: (random, grade = 1) => memory(random, grade), goals: [9, 9, 12, 12, 12, 15, 15, 15, 18, 18],
+    rule: 'Mira las luces y repítelas en orden, cada una con la pinza de su letra. Cada secuencia es más larga y vale más.',
+    harder: 'Empieza con secuencias más largas y las luces van más rápido.',
+  },
 ];

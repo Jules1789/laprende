@@ -37,23 +37,11 @@ export function createProgressScreen({ storage, levels, demo, onClose }) {
 
   const used = () => levels.filter((l) => loadHistory(storage, l.key).length);
 
-  /** Los botones de nivel solo aparecen si hay intentos en más de uno. */
+  /** La lista solo aparece si hay intentos en más de un nivel. */
   function renderLevels() {
     const shownLevels = used();
     $('progress-levels').hidden = shownLevels.length < 2;
-    $('progress-levels').replaceChildren('Nivel', ...shownLevels.map((l) => {
-      const button = document.createElement('button');
-      button.textContent = l.name.replace('Nivel ', '');
-      button.setAttribute('aria-label', l.name);
-      button.setAttribute('aria-pressed', l === level);
-      button.addEventListener('click', () => {
-        level = l;
-        history = loadHistory(storage, l.key);
-        render();
-        $('progress-levels').querySelector('[aria-pressed="true"]')?.focus();
-      });
-      return button;
-    }));
+    $('progress-levels').replaceChildren(...shownLevels.map((l) => new Option(l.name, l.key, false, l === level)));
   }
 
   function render() {
@@ -89,7 +77,7 @@ export function createProgressScreen({ storage, levels, demo, onClose }) {
   }
 
   function erase() {
-    if (!confirm(`¿Borrar los intentos y el récord del ${level.name} en este teléfono? No se pueden recuperar.`)) return;
+    if (!confirm(`¿Borrar los intentos y el récord de «${level.name}» en este teléfono? No se pueden recuperar.`)) return;
     clearHistory(storage, level.key);
     clearRecord(storage, level.key);
     onClose();
@@ -103,6 +91,11 @@ export function createProgressScreen({ storage, levels, demo, onClose }) {
     if (!move) return;
     e.preventDefault();
     select(Math.min(shown.length - 1, Math.max(0, selected + move)));
+  });
+  $('progress-levels').addEventListener('change', (e) => {
+    level = levels.find((l) => l.key === e.target.value);
+    history = loadHistory(storage, level.key);
+    render();
   });
   $('share').addEventListener('click', share);
   $('erase').addEventListener('click', erase);

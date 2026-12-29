@@ -26,7 +26,7 @@
     </ol>
   </div>
   <div class="home-side">
-    <h2>Niveles</h2>
+    <h2>Ejercicios</h2>
     <ol id="records"></ol>
     <button id="start" class="primary">Abrir la cámara</button>
     <div class="pair"><a id="demo-link" class="button" href="?demo=1">Demostración</a><button id="install">Instalar</button></div>
@@ -38,7 +38,7 @@
 <main id="progress" hidden>
   <header>
     <h1 id="progress-title" tabindex="-1">Mi avance</h1>
-    <div id="progress-levels" class="pair" role="group" aria-label="Nivel"></div>
+    <select id="progress-levels" aria-label="Nivel"></select>
     <button id="progress-close">Volver</button>
   </header>
   <div class="progress-grid">
@@ -89,6 +89,7 @@
         <div id="panel-score" hidden><div id="panel-stars"></div><p id="panel-goal"></p></div>
       </div>
       <p id="panel-text"></p>
+      <div id="panel-grid" role="group" aria-label="Niveles" hidden></div>
       <dl id="panel-rows"></dl>
       <div id="panel-actions"></div>
     </div>
