@@ -143,3 +143,17 @@ test('un aro conocido no cuenta como pinza ni deja huella al quitarlo', () => {
   assert.ok(inside(background.foreground(disc(scene({ seed: 7 })), ring)) < 10);
   assert.equal(inside(background.foreground(scene({ seed: 8 }))), 0);
 });
+
+test('la punta que toca el tubo de la otra pinza no se corre por él', () => {
+  const background = learned();
+  const errors = [];
+  for (const k of [0.45, 0.55, 0.65]) {
+    for (const x of [170, 200, 230]) {
+      const tip = { x, y: 80 }, touch = { x: LEFT.x + (x - LEFT.x) * k, y: LEFT.y + (80 - LEFT.y) * k };
+      const right = find(background, { rods: [metal(LEFT, tip), black(RIGHT, touch)] }).find((s) => s.angle < -1.6);
+      errors.push(Math.hypot(right.x - touch.x, right.y - touch.y));
+    }
+  }
+  errors.sort((a, b) => a - b);
+  assert.ok(errors[4] < 6, `error típico ${errors[4].toFixed(1)} px`);
+});

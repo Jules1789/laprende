@@ -40,3 +40,29 @@ export function mapSvg({ targets, done, lines, detour }) {
   const label = `Recorrido de las dos pinzas sobre la hoja${detour ? `, con el rodeo hacia el blanco ${detour.number} encerrado` : ''}`;
   return svg(label, `${direct}${routes.join('')}${dots.join('')}${mark}`);
 }
+
+/** Nivel 3: los caminos, por dónde pasó cada punta y dónde se salió. */
+export function laneMap({ lanes, traces, slips }) {
+  const roads = lanes.map((l) => `<path class="lane" d="${path(l.points)}"/>`).join('');
+  const routes = ['left', 'right'].map((hand, i) => {
+    const all = traces.filter((r) => r.hand === hand && r.points.length > 1);
+    return all.length ? `<path class="route ${i ? 'right' : 'left'}" pathLength="1" d="${all.map((r) => path(r.points)).join('')}"/>` : '';
+  });
+  const marks = slips.map((p) => `<circle class="slip" cx="${n(p.x)}" cy="${n(p.y)}" r="9"/>`).join('');
+  const label = `Recorrido sobre los caminos${slips.length ? `, con ${slips.length} ${slips.length === 1 ? 'salida marcada' : 'salidas marcadas'}` : ''}`;
+  return svg(label, `${roads}${routes.join('')}${marks}`);
+}
+
+/** Podio del torneo: más alto quien más puntos tiene; el primero al centro. */
+export function podiumSvg(standings) {
+  const top = Math.max(1, standings[0].total), width = 44;
+  const order = [2, 0, 1, 3].filter((i) => i < standings.length);
+  const left = 100 - (order.length * width) / 2;
+  const steps = order.map((i, column) => {
+    const { player, total } = standings[i], first = total === standings[0].total;
+    const height = 30 + (70 * total) / top, x = left + column * width, y = 140 - height, middle = x + width / 2;
+    return `<g class="step${first ? ' first' : ''}"><rect x="${x + 2}" y="${n(y)}" width="${width - 4}" height="${n(height)}" rx="4"/>`
+      + `<text x="${middle}" y="${n(y) + 20}">${total}</text><text class="who" x="${middle}" y="${n(y) - 8}">J${player}</text></g>`;
+  }).join('');
+  return `<svg class="podium" viewBox="0 0 200 150" role="img" aria-label="Podio del torneo">${steps}</svg>`;
+}

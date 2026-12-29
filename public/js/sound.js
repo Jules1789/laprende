@@ -6,6 +6,8 @@ const CUES = {
   hit: [[784, 0, 0.1], [1175, 0.07, 0.16]],
   wrong: [[196, 0, 0.28]],
   lost: [[392, 0, 0.12], [294, 0.14, 0.2]],
+  // Una nota por cada luz de Memoria
+  ...Object.fromEntries([392, 440, 523, 587, 659, 784].map((f, i) => [`pad${i}`, [[f, 0, 0.3]]])),
 };
 
 /** Las notas caen junto con cada estrella (ver los retrasos en styles.css). */

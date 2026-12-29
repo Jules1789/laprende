@@ -39,10 +39,16 @@ export function createRoute() {
         h.lastSeen = t;
       }
     },
+    /** El tramo empieza donde está ahora la pinza: lo anterior no era camino al blanco. */
+    restart(hand) {
+      const h = tracks[hand];
+      h.leg = h.last ? [h.last] : [];
+      h.length = 0;
+    },
     /** Cierra el tramo de la pinza que acertó el blanco. */
     hit(target, number) {
       const h = tracks[target.hand];
-      if (!h.last) return;
+      if (!h.leg.length) return;
       const from = h.leg[0];
       legs.push({
         hand: target.hand, number, from, to: { x: target.x, y: target.y },

@@ -42,6 +42,8 @@ Ya funciona:
 
 - calibración, escaneo de pinzas, prueba de seguimiento y Nivel 1 "Conoce tus pinzas", jugado en un teléfono con caja y pinzas reales;
 - Nivel 2 "Transferencia", con seis aros de color: probado solo con aros simulados;
+- Nivel 3 "Sigue el camino" y Nivel 4 "Sostén y trabaja", para principiantes y sin material: probados solo con pinzas simuladas;
+- minijuegos Burbujas, Control de daños y Memoria, con récord propio y torneo de 2 a 4 jugadores por turnos;
 - porcentaje, estrellas, desglose y récord guardado en el teléfono;
 - historial de intentos en el teléfono, comparación de los últimos con los anteriores y resumen para compartir;
 - resultado con mapa del recorrido, un solo consejo por intento y sonidos que se pueden silenciar.
@@ -54,7 +56,8 @@ Reglas confirmadas:
 - Tono de entrenador, con sonido y estrellas que caen una por una (elegido el 2026-12-22).
 - Verde y azul significan pinza izquierda y derecha; la interfaz no los usa para nada más.
 - Los niveles no se bloquean: se puede pasar al siguiente desde el resultado o la prueba de seguimiento.
-- En el Nivel 2 cada error quita 8 puntos del resultado.
+- Del Nivel 2 al 4 cada error quita 8 puntos del resultado.
+- Los minijuegos dan puntos, no estrellas, y no cambian el récord de los niveles.
 
 Límites:
 

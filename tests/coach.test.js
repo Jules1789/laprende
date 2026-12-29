@@ -36,3 +36,9 @@ test('en el nivel 2 habla de aros y pases', () => {
   assert.equal(coach(r({ economy: 60 }), rodeo, 2).text, 'El aro dio un rodeo en el pase 6. La próxima vez, llévalo directo.');
   assert.match(coach(r({ errors: 40 }), null, 2).text, /aro/);
 });
+test('los niveles 3 y 4 tienen su propio consejo', () => {
+  assert.match(coach(r({ errors: 40 }), null, 3).text, /camino/);
+  assert.match(coach(r({ errors: 40 }), null, 4).text, /sostiene/);
+  assert.equal(coach(r({ economy: 60 }), rodeo, 3).showDetour, false);
+  assert.equal(coach(r({ economy: 60 }), rodeo, 4).showDetour, true);
+});

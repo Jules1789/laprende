@@ -31,7 +31,7 @@ export function makeTargets(random = Math.random, count = 10) {
 }
 
 /** Mide cuánto lleva una punta sobre el blanco, tolerando parpadeos. */
-function createHold() {
+export function createHold() {
   let since = null, lastSeen = 0, done = false;
   const reset = () => { since = null; done = false; };
   return {

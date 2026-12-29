@@ -8,6 +8,7 @@ const SPEED_MM_S = 90;
 const RING = { color: '#e0662b', radius: 9, band: 4 };
 const HOMES = { left: { x: 45, y: 135 }, right: { x: 155, y: 135 } };
 const MIDDLE = { left: { x: 97, y: 75 }, right: { x: 103, y: 75 } };
+const STUCK_MS = 800;
 const TURN_MS = 1200; // espera a que el último aro quede quieto antes de regresar
 
 /** Sustituye a la cámara: una hoja y dos pinzas que van solas al blanco. */
@@ -47,7 +48,7 @@ export function createDemo() {
     }
     while (true) yield { ...HOMES };
   }
-  let step = null, waited = 0;
+  let step = null, waited = 0, stuckMs = 0;
   function pass(dt) {
     step ??= { ...passes.next().value };
     waited += dt * 1000;
@@ -62,12 +63,18 @@ export function createDemo() {
     if (arrived) { step = null; waited = 0; }
   }
 
-  function move(t, target, { wander: wandering, passing }) {
+  function move(t, goals, { wander: wandering, passing, playing }) {
     const dt = lastT === null ? 0 : Math.min(100, t - lastT) / 1000;
     lastT = t;
     if (passing) pass(dt);
     else if (wandering) wander(t, dt);
-    else if (target) approach(tips[target.hand], target, dt);
+    else if (playing) {
+      for (const hand in goals) approach(tips[hand], goals[hand], dt);
+      // Si una llegó y no avanza, la otra le estorba: se aparta.
+      const there = Object.keys(goals).filter((h) => Math.hypot(goals[h].x - tips[h].x, goals[h].y - tips[h].y) < 1);
+      stuckMs = there.length ? stuckMs + dt * 1000 : 0;
+      if (stuckMs > STUCK_MS) for (const hand in HOMES) if (!goals[hand]) approach(tips[hand], HOMES[hand], dt);
+    }
   }
 
   return {
@@ -82,8 +89,8 @@ export function createDemo() {
       return applyHomography(toPixels, rings[0]);
     },
     removeRings() { rings = null; },
-    draw(ctx, t, { target, visible, ...how }) {
-      move(t, target, how);
+    draw(ctx, t, { goals, visible, ...how }) {
+      move(t, goals, how);
       ctx.fillStyle = '#4a3431';
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       ctx.fillStyle = '#e9e6e0';

@@ -41,9 +41,10 @@ export function createProgressScreen({ storage, levels, demo, onClose }) {
   function renderLevels() {
     const shownLevels = used();
     $('progress-levels').hidden = shownLevels.length < 2;
-    $('progress-levels').replaceChildren(...shownLevels.map((l) => {
+    $('progress-levels').replaceChildren('Nivel', ...shownLevels.map((l) => {
       const button = document.createElement('button');
-      button.textContent = l.name;
+      button.textContent = l.name.replace('Nivel ', '');
+      button.setAttribute('aria-label', l.name);
       button.setAttribute('aria-pressed', l === level);
       button.addEventListener('click', () => {
         level = l;

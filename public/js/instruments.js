@@ -80,6 +80,7 @@ const ANGLE_STEP = 0.025;
 const MARGIN_ANGLE = 0.12; // casi horizontal no es una pinza que entra
 const SAME_ROD = 0.35;
 const CLOSE = 30;
+const TOUCHING = 8;       // la punta toca el tubo de la otra
 const MIN_LENGTH = 8;
 
 /**
@@ -116,7 +117,8 @@ export function findShafts(mask, width, height, { edge, inside }) {
   // Con las puntas juntas, cada una se mide sin contar lo que es de la otra.
   return found
     .map((shaft) => {
-      const close = found.find((o) => o !== shaft && Math.hypot(o.x - shaft.x, o.y - shaft.y) < CLOSE);
+      const close = found.find((o) => o !== shaft
+        && (Math.hypot(o.x - shaft.x, o.y - shaft.y) < CLOSE || distanceToShaft(shaft.x, shaft.y, o) < TOUCHING));
       return close ? { ...shaft, ...reach(mask, width, height, shaft.base, shaft.angle, inside, close) } : shaft;
     })
     .filter(({ entered, length }) => entered && length >= MIN_LENGTH);

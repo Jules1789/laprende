@@ -32,6 +32,14 @@ Objetivo: saber si el teléfono sigue bien tus pinzas y los aros del nivel 2.
 3. Pasa los seis a la derecha y regrésalos.
 4. En otro intento, haz a propósito un error de cada tipo: deja caer un aro, lleva otro sin pasarlo y suelta otro fuera de su círculo. Anota si los contó bien.
 
+## Niveles 3 y 4 y minijuegos
+
+1. Juega cada nivel dos veces. Anota si contó salidas o sueltas que no hubo.
+2. Juega los tres minijuegos y, si hay alguien más, un torneo.
+3. Anota si algo resultó demasiado fácil, imposible o difícil de ver.
+
+## Si el nivel 2 falla
+
 Si no reconoce los aros o cuenta errores que no hubo, graba un video de uno o dos minutos: cierra la app sin mover el teléfono, abre la cámara normal en horizontal y repite los pases. Que solo se vea la caja, sin personas ni datos de pacientes. Guárdalo fuera de la carpeta del proyecto, porque esa carpeta se publica en internet.
 
 ## Anota
@@ -48,7 +56,8 @@ Si no reconoce los aros o cuenta errores que no hubo, graba un video de uno o do
 | ¿Se oyen bien los sonidos? | Sí | |
 | ¿Contó los seis aros en su círculo? | Sí | |
 | ¿Contó bien los pases y los errores del nivel 2? | Sí | |
-| Tiempo de cada intento | Para ajustar las metas de 30 y 90 s | |
+| ¿Los niveles 3 y 4 contaron errores que no hubo? | No | |
+| Tiempo de cada intento | Para ajustar las metas de 30, 90, 45 y 60 s | |
 
 ## Si algo falla
 

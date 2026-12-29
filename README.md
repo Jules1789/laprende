@@ -6,7 +6,7 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 
 **[Abrir la app](https://jules1789.github.io/laprende/)** · [Ver la demostración](https://jules1789.github.io/laprende/?demo=1) · [Imprimir la hoja](https://jules1789.github.io/laprende/hoja.html)
 
-> **Prototipo.** El Nivel 1 ya se jugó en un teléfono con una caja y pinzas reales. El Nivel 2 solo se ha probado con aros simulados. Es una herramienta de práctica: no certifica competencia quirúrgica.
+> **Prototipo.** El Nivel 1 ya se jugó en un teléfono con una caja y pinzas reales. Los niveles 2, 3 y 4 y los minijuegos solo se han probado con pinzas y aros simulados. Es una herramienta de práctica: no certifica competencia quirúrgica.
 
 ## Cómo funciona
 
@@ -16,6 +16,9 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 4. Haz la prueba de seguimiento y elige nivel:
    - **Nivel 1, Conoce tus pinzas:** lleva cada pinza al blanco que le toca.
    - **Nivel 2, Transferencia:** pasa seis aros de una pinza a la otra, y de regreso. Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. La app dibuja los círculos sobre la imagen, así que sirve la misma hoja.
+   - **Nivel 3, Sigue el camino:** recorre cuatro caminos con la punta, sin salirte.
+   - **Nivel 4, Sostén y trabaja:** una pinza sostiene mientras la otra toca los blancos.
+5. En **Minijuegos** hay Burbujas, Control de daños y Memoria, solos o en un torneo por turnos de 2 a 4 jugadores.
 
 La calidad vale 80 % y la velocidad 20 %. Las tres estrellas son solo para el 100 %.
 

@@ -13,6 +13,17 @@ const TIPS = {
     pauses: 'Te detuviste a medio pase. Acerca la otra pinza mientras llevas el aro.',
     detour: ({ number }) => `El aro dio un rodeo en el pase ${number}. La próxima vez, llévalo directo.`,
   },
+  3: {
+    errors: 'Te saliste del camino. Baja la velocidad antes de cada curva.',
+    economy: 'La punta recorrió de más dentro del camino. Apoya bien las manos y busca un trazo parejo.',
+    pauses: 'Te detuviste a medio camino. Mira un poco adelante de la punta y avanza sin parar.',
+  },
+  4: {
+    errors: 'La pinza que sostiene se salió. Fíjala primero y luego mueve la otra.',
+    economy: 'La pinza que trabaja recorrió de más. Busca el camino más directo a cada blanco.',
+    pauses: 'Te detuviste entre blancos. Ubica el siguiente y muévete sin parar.',
+    detour: ({ hand, number }) => `Tu pinza ${NAMES[hand]} dio un rodeo hacia el blanco ${number}. La próxima vez, ve directo.`,
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */
@@ -28,7 +39,7 @@ export function coach({ percent, speed, parts }, detour, level = 1) {
     ['speed', speed, 'Tu técnica va bien. Ahora gana fluidez, sin perder precisión.'],
   ];
   const [weak, , general] = options.reduce((a, b) => (b[1] < a[1] ? b : a));
-  const showDetour = weak === 'economy' && Boolean(detour);
+  const showDetour = weak === 'economy' && Boolean(detour && tips.detour);
   return { weak, showDetour, text: showDetour ? tips.detour(detour) : general };
 }
 

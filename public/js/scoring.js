@@ -4,8 +4,8 @@ import { PATH_ALLOWANCE } from './route.js';
 export const LEVEL1_TARGET_MS = 30000;
 const PENALTY = 20;
 export const LEVEL1_WEIGHTS = { economy: 0.5, errors: 0.3, pauses: 0.2 };
-/** En la transferencia lo que se entrena es no fallar: cada error quita 8 puntos. */
-export const LEVEL2_WEIGHTS = { economy: 0.3, errors: 0.5, pauses: 0.2 };
+/** Del nivel 2 en adelante lo que se entrena es no fallar: cada error quita 8 puntos. */
+export const PRECISION_WEIGHTS = { economy: 0.3, errors: 0.5, pauses: 0.2 };
 
 const clamp = (n) => Math.min(100, Math.max(0, n));
 // Hacia abajo, para que 100 signifique perfecto; el margen absorbe decimales binarios.

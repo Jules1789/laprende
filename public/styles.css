@@ -53,9 +53,12 @@ button:disabled { opacity: .6; cursor: default; }
 .home-body ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
 .home-body li::marker { color: var(--soft); font-weight: 700; }
 .note { color: var(--soft); font-size: .875rem; text-wrap: pretty; }
-#records { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
-#records span { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: .9375rem; }
-#records .stars svg { width: 20px; }
+#records { list-style: none; counter-reset: nivel; margin: 0; padding: 0; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+#records li { display: flex; justify-content: space-between; gap: 12px; counter-increment: nivel; }
+#records li > span:first-child::before { content: counter(nivel) '. '; font-weight: 700; }
+#records .best { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: .9375rem; white-space: nowrap; }
+#records .stars svg { width: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 
 .pair { display: flex; gap: 8px; }
@@ -68,7 +71,8 @@ button:disabled { opacity: .6; cursor: default; }
 }
 #progress header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 #progress h1 { font-size: 1.75rem; outline: none; }
-#progress-levels { margin-left: auto; }
+#progress-levels { margin-left: auto; align-items: center; color: var(--soft); }
+#progress-levels button { min-width: 48px; }
 #progress-levels [aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: #fff; }
 #progress h2 { font-size: 1rem; }
 .progress-grid { display: grid; gap: 24px; }
@@ -177,6 +181,13 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 }
 .legend .left, .dot.left, .route.left { --hand: var(--left); }
 .legend .right, .dot.right, .route.right { --hand: var(--right); }
+.lane { fill: none; stroke: #dfe2ec; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.slip { fill: none; stroke: var(--mark); stroke-width: 2.4; }
+.podium { max-height: 100%; }
+.podium rect { fill: var(--line); }
+.podium text { font-size: 15px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
+.podium .first rect { fill: var(--mark); }
+.podium .first text:not(.who) { fill: #fff; }
 .slot { fill: none; stroke: var(--line); stroke-width: 1.2; }
 .sheet { fill: none; stroke: var(--line); stroke-width: .8; }
 .route { fill: none; stroke: var(--hand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
@@ -197,6 +208,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 @media (max-height: 480px) {
   h1 { font-size: 2rem; }
   #panel-actions button { min-height: 44px; }
+  #panel-body { padding: 14px 20px; }
 }
 /* Teléfono acostado, a veces con la barra del sistema encima: todo el resultado debe caber sin deslizar. */
 @media (max-height: 420px) and (min-width: 640px) {
