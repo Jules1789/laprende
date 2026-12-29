@@ -1,3 +1,35 @@
+import { SHEET, computeHomography, applyHomography, invert } from './calibration.js';
+
+const MARGIN_MM = 25;     // la punta puede salirse esto de la hoja y todavía seguirse
+const OUTSET_MM = 8;      // entre la cruz (6 mm) y su número (10 mm): siempre sobre papel blanco
+
+/**
+ * Zona de trabajo en la imagen, o null si las cruces no sirven. `edge` recorre la
+ * orilla por la que entran las pinzas: baja por la izquierda, sigue abajo y sube por
+ * la derecha, con un punto por milímetro y sin salirse de la imagen.
+ */
+export function sheetArea(corners, width, height) {
+  const toMm = computeHomography(corners);
+  if (!toMm) return null;
+  const toPixels = invert(toMm), edge = [];
+  const clamp = (value, size) => Math.max(2, Math.min(size - 3, value));
+  const add = (x, y) => {
+    const p = applyHomography(toPixels, { x, y });
+    edge.push({ x: clamp(Math.round(p.x), width), y: clamp(Math.round(p.y), height) });
+  };
+  const left = -OUTSET_MM, right = SHEET.width + OUTSET_MM, bottom = SHEET.height + OUTSET_MM;
+  for (let y = 0; y < bottom; y++) add(left, y);
+  for (let x = left; x < right; x++) add(x, bottom);
+  for (let y = bottom; y >= 0; y--) add(right, y);
+  return {
+    toMm, toPixels, edge,
+    inside(x, y) {
+      const p = applyHomography(toMm, { x, y });
+      return p.x > -MARGIN_MM && p.y > -MARGIN_MM && p.x < SHEET.width + MARGIN_MM && p.y < SHEET.height + MARGIN_MM;
+    },
+  };
+}
+
 const HALF = 7;           // medio lado del recorte alrededor de cada cruz
 const REACH = 3;          // cuánto puede correrse entre una búsqueda y otra
 const MAX_ERROR = 14;     // diferencia media de grises para darla por buena

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBackground, findShafts, describeHand, createHands } from '../public/js/instruments.js';
-import { W, H, scene, metal, black } from './scene.js';
+import { sheetArea } from '../public/js/sheet.js';
+import { W, H, CORNERS, scene, metal, black } from './scene.js';
 
-const inSheet = (x, y) => x > 40 && x < 270 && y > 15;
+const area = sheetArea(CORNERS, W, H);
 const near = (shaft, p, max = 6) => {
   assert.ok(shaft, 'no se encontró la pinza');
   const d = Math.hypot(shaft.x - p.x, shaft.y - p.y);
@@ -14,7 +15,7 @@ function learned() {
   for (let i = 0; i < 10; i++) background.learn(scene({ seed: i + 1 }));
   return background;
 }
-const find = (background, options) => findShafts(background.foreground(scene(options)), W, H, inSheet);
+const find = (background, options) => findShafts(background.foreground(scene(options)), W, H, area);
 const LEFT = { x: 60, y: 185 }, RIGHT = { x: 250, y: 185 };
 
 test('la caja vacía no tiene pinzas', () => {
@@ -46,7 +47,7 @@ test('una pinza quieta no se borra con el tiempo', () => {
   const gray = scene({ rods: [metal(LEFT, { x: 150, y: 80 })] });
   let found;
   for (let i = 0; i < 1800; i++) {
-    found = findShafts(background.foreground(gray), W, H, inSheet);
+    found = findShafts(background.foreground(gray), W, H, area);
     background.adapt(gray, found);
   }
   assert.equal(found.length, 1);
@@ -116,4 +117,12 @@ test('no toma por pinza lo que entra por otro lado que en el escaneo', () => {
 
 test('una cruz que se corrió no parece una pinza', () => {
   for (const shift of [2, 5, 8]) assert.deepEqual(find(learned(), { shift }), [], `corrida ${shift}`);
+});
+
+test('ve una pinza negra aunque el piso de la caja sea oscuro', () => {
+  const background = createBackground(W, H);
+  for (let i = 0; i < 10; i++) background.learn(scene({ seed: i + 1, floor: 50 }));
+  const found = find(background, { rods: [black(RIGHT, { x: 170, y: 80 })], floor: 50 });
+  assert.equal(found.length, 1);
+  near(found[0], { x: 170, y: 80 });
 });

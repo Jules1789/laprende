@@ -32,7 +32,7 @@ El teléfono hace de laparoscopio sobre una caja real: se practica con pinzas y 
 ## Operating Context
 
 - Caja de entrenamiento con luz, teléfono fijo encima y en horizontal, hoja impresa en el piso de la caja.
-- Cinta de color en la punta de cada pinza: verde en la izquierda y azul en la derecha.
+- Las pinzas de cada quien, sin cintas ni marcas: la app las aprende con un escaneo corto.
 - Durante el ejercicio las dos manos están ocupadas con las pinzas. Para tocar la pantalla hay que soltar una.
 - La imagen del teléfono se puede pasar a una tele o monitor.
 
@@ -74,7 +74,7 @@ Por decidir:
 
 - Se llama **Laprende** (lap + aprende; elegido el 2026-12-22), con la descripción "Simulador de laparoscopía". Falta revisar la marca en el IMPI.
 - Logotipo: la caja con dos pinzas que forman la L. Archivos y reglas en `docs/logo/LEEME.md`.
-- No se anuncia como inteligencia artificial: reconoce colores y califica con reglas fijas.
+- No se anuncia como inteligencia artificial: compara la imagen con la caja vacía y califica con reglas fijas.
 - Idioma: español.
 
 ## Evidence on Hand

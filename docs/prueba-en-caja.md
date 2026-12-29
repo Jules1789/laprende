@@ -6,7 +6,6 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que const
 
 - Caja de entrenamiento, dos pinzas y luz dentro de la caja.
 - Teléfono y un soporte que lo mantenga fijo.
-- Cinta verde y cinta azul, mate de preferencia: la brillante refleja la luz.
 - Seis aros o ligas gruesas rojos o naranjas, todos del mismo color, para el video del nivel 2.
 - Internet en el teléfono.
 
@@ -14,16 +13,17 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que const
 
 1. Imprime https://jules1789.github.io/laprende/hoja.html al 100 %, en carta horizontal. Entre las cruces 1 y 2 debe haber 200 mm.
 2. Pon la hoja en el piso de la caja, con la cruz 1 arriba a la izquierda según la imagen del teléfono.
-3. Rodea con cinta verde la pinza izquierda y con azul la derecha, lo más cerca posible de la punta sin estorbar la mandíbula. Un ancho de 1 cm es buen inicio.
-4. Fija el teléfono en horizontal. Las cuatro cruces deben verse completas.
+3. Fija el teléfono en horizontal. Las cuatro cruces deben verse completas, con papel blanco alrededor.
+4. Pega la hoja con un poco de cinta adhesiva en las esquinas, para que no se corra.
 
 ## Prueba
 
 1. En el teléfono, abre https://jules1789.github.io/laprende/
 2. Toca **Abrir la cámara** y acepta el permiso.
-3. Toca las cruces 1, 2, 3 y 4, y luego el centro de cada cinta.
-4. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
-5. Sube el volumen y juega el Nivel 1 tres veces. En una, da un rodeo a propósito para ver si el mapa lo señala.
+3. Toca las cruces 1, 2, 3 y 4.
+4. Saca las dos pinzas, toca **Empezar escaneo** y sigue las indicaciones: caja vacía, solo la izquierda, solo la derecha.
+5. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
+6. Sube el volumen y juega el Nivel 1 tres veces. En una, da un rodeo a propósito para ver si el mapa lo señala.
 
 ## Video para el nivel 2
 
@@ -54,7 +54,7 @@ Guarda el video en la computadora, fuera de la carpeta del proyecto, porque esa 
 
 ## Si algo falla
 
-- **Pierde una pinza:** agrega luz, usa cinta mate o más ancha y recalibra.
-- **Confunde los colores:** quita de la vista otros objetos verdes o azules.
+- **Pierde una pinza:** agrega luz, evita sombras fuertes y escanea otra vez.
+- **Confunde las manos:** mete cada pinza por su lado, con distinta inclinación, y escanea otra vez.
 - **Marca el blanco fuera de lugar:** la hoja o el teléfono se movió. Recalibra. También influye la altura: la posición es más exacta con la punta cerca de la hoja.
 - **Menos de 25 cuadros por segundo:** cierra otras aplicaciones y anota el modelo del teléfono.

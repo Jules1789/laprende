@@ -1,6 +1,7 @@
-import { sampleProfile, profilesTooClose } from './color.js';
-import { findMarker } from './tracker.js';
-import { SHEET, computeHomography, applyHomography, invert } from './calibration.js';
+import { toGray } from './instruments.js';
+import { createScan } from './scan.js';
+import { createSheetTracker, sheetArea } from './sheet.js';
+import { SHEET, applyHomography } from './calibration.js';
 import { createMotion } from './motion.js';
 import { makeTargets, createLevel1, HIT_RADIUS_MM } from './level1.js';
 import { createCountdown } from './countdown.js';
@@ -23,6 +24,8 @@ const NAMES = { left: 'izquierda', right: 'derecha' };
 const LETTERS = { left: 'I', right: 'D' };
 const HANDS = ['left', 'right'];
 const MARK = '#5b2ba6'; // el violeta de styles.css
+const HAND_COLORS = { left: '#2fd27a', right: '#6d9bff' }; // sobre el video
+const SCAN_HINT_MS = 6000, PAIR_MS = 700;
 
 const $ = (id) => document.getElementById(id);
 const view = $('view'), video = $('video');
@@ -35,14 +38,17 @@ const demo = new URLSearchParams(location.search).has('demo') ? createDemo() : n
 const RECORD_KEY = demo ? 'nivel1-demo' : 'nivel1';
 const storage = (() => { try { return localStorage; } catch { return null; } })();
 
-// home | corners | tape-left | tape-right | idle | countdown | test | level | paused | result
+// home | corners | scan | idle | countdown | test | level | paused | result
 const sound = createSound(storage);
 let mode = 'home';
 let running = false;
-let image = null;           // último cuadro reducido
+let gray = null;            // último cuadro reducido, en grises
 let corners = [];           // en píxeles del cuadro reducido
-let toMm = null, toPixels = null;
-let profiles = { left: null, right: null };
+let area = null;            // zona de trabajo, según las cruces
+let sheet = null;           // sigue las cruces si la hoja se corre
+let scan = null, scanStep = '', unseenSince = null, pairSince = null;
+let tracker = null;         // resultado del escaneo: { hands, find }
+let frames = 0;
 let pointer = null;         // dedo sobre la imagen, en píxeles del cuadro reducido
 let test = null, level = null, motion = null;
 let targets = [], route = null; // para el mapa del resultado; no se guarda
@@ -119,14 +125,6 @@ function toggleSound() {
   $('sound').textContent = soundLabel();
 }
 
-/** El mapa usa los colores de las cintas reales, oscurecidos para leerse en blanco. */
-function paintMap() {
-  for (const hand of HANDS) {
-    const { h } = profiles[hand];
-    $('panel-map').style.setProperty(`--${hand}`, `hsl(${Math.round(h)} 82% ${h > 200 && h < 330 ? 48 : 27}%)`);
-  }
-}
-
 function goHome() {
   running = false;
   mode = 'home';
@@ -183,8 +181,8 @@ function keepAwake() {
 
 function beginCalibration() {
   corners = [];
-  toMm = toPixels = null;
-  profiles = { left: null, right: null };
+  area = null;
+  sheet = scan = tracker = null;
   level = test = countdown = null;
   moved = false;
   $('hud').hidden = $('count').hidden = true;
@@ -197,61 +195,85 @@ function beginCalibration() {
 function calibrateDemo() {
   draw(performance.now());
   const k = small.width / view.width;
-  const scale = ({ x, y }) => ({ x: x * k, y: y * k });
-  setCorners(demo.corners.map(scale));
-  for (const hand of ['left', 'right']) {
-    const p = scale(demo.tipPixels(hand));
-    profiles[hand] = sampleProfile(image, p.x, p.y, 2);
-  }
-  offerTest();
+  setCorners(demo.corners.map(({ x, y }) => ({ x: x * k, y: y * k })));
+  sheet = createSheetTracker(gray, small.width, small.height, corners);
+  offerScan();
 }
 
 function setCorners(points) {
+  const found = sheetArea(points, small.width, small.height);
+  if (!found) return false;
   corners = points;
-  toMm = computeHomography(points);
-  toPixels = toMm && invert(toMm);
-  return Boolean(toMm);
+  area = found;
+  return true;
 }
 
 function handleTap(point) {
-  if (mode === 'corners') {
-    corners.push(point);
-    if (corners.length < 4) return showPrompt(`Toca la cruz ${corners.length + 1}.`);
-    if (!setCorners(corners)) {
-      corners = [];
-      return showPrompt('No reconocí la hoja. Toca las cruces en orden: 1, 2, 3 y 4. La 1 debe verse arriba a la izquierda.', { bad: true });
-    }
-    mode = 'tape-left';
-    return showPrompt('Toca la cinta de la pinza izquierda.');
+  corners.push(point);
+  if (corners.length < 4) return showPrompt(`Toca la cruz ${corners.length + 1}.`);
+  if (!setCorners(corners)) {
+    corners = [];
+    return showPrompt('No reconocí la hoja. Toca las cruces en orden: 1, 2, 3 y 4. La 1 debe verse arriba a la izquierda.', { bad: true });
   }
-  if (mode !== 'tape-left' && mode !== 'tape-right') return;
+  sheet = createSheetTracker(gray, small.width, small.height, corners);
+  offerScan();
+}
 
-  const hand = mode === 'tape-left' ? 'left' : 'right';
-  const profile = sampleProfile(image, point.x, point.y, 2);
-  if (!profile) {
-    return showPrompt(`Ahí no hay un color vivo. Toca el centro de la cinta ${NAMES[hand]} o agrega luz.`, { bad: true });
+// ---------- Escaneo de las pinzas ----------
+
+function offerScan() {
+  mode = 'idle';
+  scan = tracker = null;
+  showPanel({
+    title: 'Escanea tus pinzas',
+    text: 'La app va a aprender cómo se ve la caja vacía y luego cada pinza. Saca las dos pinzas y no muevas el teléfono. Después sigue las indicaciones, sin tocar la pantalla.',
+    actions: [['Empezar escaneo', () => getReady(beginScan, 'Saca las dos pinzas de la caja.')], ['Marcar de nuevo las cruces', beginCalibration]],
+  });
+}
+
+function beginScan() {
+  scan = createScan(small.width, small.height);
+  scanStep = 'empty';
+  unseenSince = pairSince = null;
+  $('restart').hidden = false;
+  mode = 'scan';
+}
+
+function updateScan({ step, progress, problem, found }, t) {
+  if (step !== scanStep) {
+    sound.play('hit');
+    scanStep = step;
+    unseenSince = null;
   }
-  if (hand === 'right' && profilesTooClose(profiles.left, profile)) {
-    return showPrompt('Ese color se parece demasiado al de la izquierda. Toca la cinta derecha o cámbiala por otro color.', { bad: true });
+  if (step === 'done') {
+    tracker = scan.result();
+    scan = null;
+    return offerTest();
   }
-  profiles[hand] = profile;
-  if (hand === 'left') {
-    mode = 'tape-right';
-    showPrompt('Ahora toca la cinta de la pinza derecha.');
-  } else {
-    offerTest();
+  if (step === 'empty') return showPrompt('Aprendiendo la caja vacía. No metas las pinzas.');
+  if (step === 'clear') return showPrompt('Listo. Saca la pinza izquierda.');
+  const name = NAMES[step];
+  if (found.length < 2) pairSince = null;
+  else pairSince ??= t;
+  if (pairSince !== null && t - pairSince > PAIR_MS) return showPrompt(`Veo dos pinzas. Deja solo la ${name}.`, { bad: true });
+  if (problem) return showPrompt('Esa entra igual que la izquierda. Sácala y mete la derecha por el otro lado.', { bad: true });
+  if (found.length) unseenSince = null;
+  else unseenSince ??= t;
+  if (unseenSince !== null && t - unseenSince > SCAN_HINT_MS) {
+    return showPrompt(`No veo la pinza ${name}. Muévela sobre la hoja. Si sigue igual, agrega luz.`, { bad: true });
   }
+  showPrompt(`Mete solo la pinza ${name} y recorre toda la hoja. ${Math.floor(progress * 100)} %`);
 }
 
 // ---------- Cuenta regresiva ----------
 
 /** Da tiempo de retomar las pinzas: para tocar la pantalla hubo que soltar una. */
-function getReady(then) {
+function getReady(then, text = 'Toma las dos pinzas.') {
   countdown = { clock: createCountdown(), then, shown: null };
   mode = 'countdown';
   $('count').textContent = '';
   $('count').hidden = false;
-  showPrompt('Toma las dos pinzas.');
+  showPrompt(text);
 }
 
 function updateCountdown(t) {
@@ -272,12 +294,11 @@ function updateCountdown(t) {
 // ---------- Prueba de seguimiento ----------
 
 function offerTest() {
-  paintMap();
   mode = 'idle';
   showPanel({
     title: 'Prueba de seguimiento',
     text: 'Durante 10 segundos, mueve las dos pinzas sobre la hoja sin sacarlas de la imagen.',
-    actions: [['Empezar prueba', () => getReady(beginTest)], ['Recalibrar', beginCalibration]],
+    actions: [['Empezar prueba', () => getReady(beginTest)], ['Escanear otra vez', offerScan]],
   });
 }
 
@@ -319,15 +340,15 @@ function updateTest(hands, t) {
     ],
     actions: verdict.ok
       ? [['Ir al Nivel 1', offerLevel], again, ['Recalibrar', beginCalibration]]
-      : [again, ['Recalibrar', beginCalibration], ['Jugar de todos modos', offerLevel]],
+      : [again, ['Escanear otra vez', offerScan], ['Jugar de todos modos', offerLevel]],
   });
 }
 
 /** Un consejo por cada cosa que falló, sin mencionar lo que salió bien. */
 function testAdvice({ slow, lost, still }) {
   const advice = [];
-  if (lost.length === 2) advice.push('Las dos pinzas se pierden de vista: agrega luz dentro de la caja. Si sigue igual, recalibra.');
-  else if (lost.length) advice.push(`La pinza ${NAMES[lost[0]]} se pierde de vista: pon más luz o una cinta mate más ancha. Si sigue igual, recalibra.`);
+  if (lost.length === 2) advice.push('Las dos pinzas se pierden de vista: agrega luz dentro de la caja. Si sigue igual, escanéalas otra vez.');
+  else if (lost.length) advice.push(`La pinza ${NAMES[lost[0]]} se pierde de vista: agrega luz y evita sombras fuertes. Si sigue igual, escanéala otra vez.`);
   if (still.length === 2) advice.push('Las pinzas casi no se movieron: recorre con ellas toda la hoja.');
   else if (still.length) advice.push(`La pinza ${NAMES[still[0]]} casi no se movió: recorre con ella toda la hoja.`);
   if (slow) advice.push('La imagen va lenta: cierra otras aplicaciones y quita el ahorro de batería.');
@@ -463,8 +484,10 @@ function interrupt() {
   if (mode === 'countdown' && !level) {
     const { then } = countdown;
     countdown = null;
+    if (then === beginScan) return offerScan();
     return then === beginTest ? offerTest() : offerLevel();
   }
+  if (mode === 'scan') return offerScan();
   if (mode === 'test') return offerTest();
   if (mode !== 'level' && mode !== 'countdown') return;
   countdown = null;
@@ -538,14 +561,15 @@ function frame() {
   if (!repeated && (demo || video.videoWidth)) {
     const t = performance.now();
     const hands = draw(t);
-    if (mode === 'test') updateTest(hands, t);
+    if (mode === 'scan') updateScan(hands, t);
+    else if (mode === 'test') updateTest(hands, t);
     else if (mode === 'level') updateLevel(hands, t);
     else if (mode === 'countdown') updateCountdown(t);
   }
   nextFrame();
 }
 
-/** Dibuja el cuadro, localiza las pinzas y pinta los gráficos encima. */
+/** Dibuja el cuadro, localiza las pinzas y pinta los gráficos encima. Durante el escaneo devuelve su avance. */
 function draw(t) {
   const width = demo ? demo.width : video.videoWidth;
   const height = demo ? demo.height : video.videoHeight;
@@ -554,29 +578,36 @@ function draw(t) {
     view.height = height;
     small.width = ANALYSIS_WIDTH;
     small.height = Math.round((ANALYSIS_WIDTH * height) / width);
+    gray = new Float32Array(small.width * small.height);
   }
   const target = mode === 'level' ? level.state().current : null;
-  if (demo) demo.draw(ctx, t, target, mode === 'test');
+  if (demo) demo.draw(ctx, t, { target, visible: demoVisible(), wander: mode !== 'level' });
   else ctx.drawImage(video, 0, 0, width, height);
   smallCtx.drawImage(demo ? view : video, 0, 0, small.width, small.height);
-  image = smallCtx.getImageData(0, 0, small.width, small.height);
+  toGray(smallCtx.getImageData(0, 0, small.width, small.height), gray);
+  if (sheet && ++frames % 2) setCorners(sheet.update(gray));
 
-  const pixels = {
-    left: profiles.left && findMarker(image, profiles.left),
-    right: profiles.right && findMarker(image, profiles.right),
-  };
+  const scanned = mode === 'scan' ? scan.update(gray, t, area) : null;
+  const pixels = tracker ? tracker.hands.update(tracker.find(gray, area)) : { left: null, right: null };
+  if (scanned?.found.length === 1 && HANDS.includes(scanned.step)) [pixels[scanned.step]] = scanned.found;
   const k = width / small.width;
-  if (toPixels) drawSheet(k);
+  if (area) drawSheet(k);
   if (target) drawTarget(target, level.state().hold, k);
   for (const hand of ['left', 'right']) if (pixels[hand]) drawTip(hand, pixels[hand], k);
   if (mode === 'corners') drawCorners(k);
   if (pointer) drawLoupe(k);
 
-  const mm = (p) => (p && toMm ? applyHomography(toMm, p) : null);
+  if (scanned) return scanned;
+  const mm = (p) => (p ? applyHomography(area.toMm, p) : null);
   return { left: mm(pixels.left), right: mm(pixels.right) };
 }
 
-const handColor = (hand) => `hsl(${profiles[hand].h} 85% 55%)`;
+/** En la demostración las pinzas entran y salen como lo pide el escaneo. */
+function demoVisible() {
+  if (mode === 'scan') return { left: scanStep === 'left', right: scanStep === 'right' };
+  return { left: Boolean(tracker), right: Boolean(tracker) };
+}
+
 
 function label(text, x, y, size) {
   // Con remates, para que la I no parezca una barra.
@@ -594,7 +625,7 @@ function drawSheet(k) {
   const { width: w, height: h } = SHEET;
   ctx.beginPath();
   for (const p of [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }]) {
-    const q = applyHomography(toPixels, p);
+    const q = applyHomography(area.toPixels, p);
     ctx.lineTo(q.x * k, q.y * k);
   }
   ctx.closePath();
@@ -608,7 +639,7 @@ function drawTarget(target, hold, k) {
     ctx.beginPath();
     for (let i = 0; i <= 32; i++) {
       const a = -Math.PI / 2 + (i / 32) * fraction * 2 * Math.PI;
-      const p = applyHomography(toPixels, {
+      const p = applyHomography(area.toPixels, {
         x: target.x + Math.cos(a) * radius, y: target.y + Math.sin(a) * radius,
       });
       ctx.lineTo(p.x * k, p.y * k);
@@ -618,14 +649,14 @@ function drawTarget(target, hold, k) {
   ctx.fillStyle = 'rgb(0 0 0 / .45)';
   ctx.fill();
   ctx.lineWidth = 8;
-  ctx.strokeStyle = handColor(target.hand);
+  ctx.strokeStyle = HAND_COLORS[target.hand];
   ctx.stroke();
   if (hold > 0) {
     ring(HIT_RADIUS_MM + 3, hold);
     ctx.strokeStyle = MARK;
     ctx.stroke();
   }
-  const c = applyHomography(toPixels, target);
+  const c = applyHomography(area.toPixels, target);
   label(LETTERS[target.hand], c.x * k, c.y * k, 40);
 }
 
@@ -637,7 +668,7 @@ function drawTip(hand, p, k) {
   ctx.strokeStyle = '#1c1730';
   ctx.stroke();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = '#fff';
+  ctx.strokeStyle = HAND_COLORS[hand];
   ctx.stroke();
   label(LETTERS[hand], p.x * k + 46, p.y * k - 30, 36);
 }
@@ -693,7 +724,7 @@ function toImage(event) {
   return { x: x * k, y: y * k };
 }
 
-const calibrating = () => ['corners', 'tape-left', 'tape-right'].includes(mode);
+const calibrating = () => mode === 'corners';
 function releasePointer() {
   pointer = null;
   $('restart').hidden = !calibrating();

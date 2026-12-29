@@ -1,6 +1,6 @@
 /**
  * Encuentra las pinzas sin marcas: aprende la caja vacía, separa lo que no estaba
- * y busca tubos rectos que entren por los lados o por abajo de la imagen.
+ * y busca tubos rectos que crucen los lados o la orilla de abajo de la hoja.
  * Corre en cada cuadro del video: por eso trabaja en grises y casi sin crear objetos.
  */
 const DARK = 0.75;        // el papel en sombra queda cerca de 0.9; las pinzas, bajo 0.65
@@ -10,6 +10,7 @@ const MIN_EDGE_CHANGE = 14;
 const PAPER = 90;
 const FAST = 0.02, SLOW = 0.003; // adaptación por cuadro del fondo: libre y en duda
 const SHAFT_HALF = 9;
+const MAX_BACK = 60;      // cuánto se mira del tubo antes de llegar a la hoja
 
 export function toGray({ data }, out) {
   for (let i = 0, p = 0; i < out.length; i++, p += 4) {
@@ -57,7 +58,7 @@ export function createBackground(width, height) {
       frozen.fill(0);
       for (const { x, y, angle, length } of shafts) {
         const ux = Math.cos(angle), uy = Math.sin(angle);
-        for (let d = -SHAFT_HALF; d < length + SHAFT_HALF; d++) {
+        for (let d = -SHAFT_HALF; d < length + MAX_BACK; d++) {
           for (let o = -SHAFT_HALF; o <= SHAFT_HALF; o++) {
             const px = Math.round(x - ux * d - uy * o), py = Math.round(y - uy * d + ux * o);
             if (px >= 0 && py >= 0 && px < width && py < height) frozen[py * width + px] = 1;
@@ -76,36 +77,19 @@ const ANGLE_STEP = 0.025;
 const MARGIN_ANGLE = 0.12; // casi horizontal no es una pinza que entra
 const SAME_ROD = 0.35;
 const CLOSE = 30;
-const MIN_LENGTH = 18;     // más corto puede ser una cruz de la hoja que se corrió
-
-/**
- * Borde por el que pueden entrar: baja por la izquierda, sigue abajo y sube por la
- * derecha. La mitad de arriba no cuenta: por ahí se cuelan un pie o una mano.
- */
-const borders = new Map();
-function borderOf(width, height) {
-  const key = `${width}x${height}`;
-  if (!borders.has(key)) {
-    const top = Math.round(height * 0.45), points = [];
-    for (let y = top; y < height - 3; y++) points.push([2, y]);
-    for (let x = 2; x < width - 2; x++) points.push([x, height - 3]);
-    for (let y = height - 4; y >= top; y--) points.push([width - 3, y]);
-    borders.set(key, points);
-  }
-  return borders.get(key);
-}
+const MIN_LENGTH = 8;
 
 /**
  * Tubos encontrados: { x, y } es la punta, `angle` hacia dónde apunta, `entry` el
- * lugar del borde por el que entra. `inside` descarta lo que está lejos de la hoja.
+ * lugar de la orilla de la hoja por el que entra. `area` viene de sheetArea().
  */
-export function findShafts(mask, width, height, inside = () => true) {
-  const border = borderOf(width, height), found = [];
-  for (const [start, end] of entries(mask, width, border)) {
+export function findShafts(mask, width, height, { edge, inside }) {
+  const found = [];
+  for (const [start, end] of entries(mask, width, edge)) {
     const rods = [];
     const step = Math.max(1, Math.floor((end - start) / 10));
     for (let entry = start; entry <= end; entry += step) {
-      const [x, y] = border[entry];
+      const { x, y } = edge[entry];
       for (let angle = MARGIN_ANGLE - Math.PI; angle < -MARGIN_ANGLE; angle += ANGLE_STEP) {
         const rod = walk(mask, width, height, x, y, angle);
         if (rod.pixels >= MIN_PIXELS && rod.pixels > rod.length * 0.8) rods.push({ entry, x, y, angle, ...rod });
@@ -120,7 +104,10 @@ export function findShafts(mask, width, height, inside = () => true) {
     }
     for (const rod of kept) {
       const shaft = refine(mask, width, height, rod, inside);
-      found.push(shaft);
+      // Un reflejo puede partir el tubo en dos justo en la orilla: es la misma pinza.
+      const twin = found.findIndex((o) => Math.abs(o.angle - shaft.angle) < 0.15 && Math.hypot(o.x - shaft.x, o.y - shaft.y) < 8);
+      if (twin < 0) found.push(shaft);
+      else if (shaft.length > found[twin].length) found[twin] = shaft;
     }
   }
   // Con las puntas juntas, cada una se mide sin contar lo que es de la otra.
@@ -138,15 +125,15 @@ const distanceToShaft = (x, y, s) => {
   return Math.hypot(x - s.x + ux * back, y - s.y + uy * back);
 };
 
-/** Tramos del borde ocupados por algo que no estaba. */
-function entries(mask, width, border) {
+/** Tramos de la orilla ocupados por algo que no estaba. */
+function entries(mask, width, edge) {
   const found = [];
   let start = -1, gap = 0;
-  for (let i = 0; i <= border.length; i++) {
-    if (i < border.length && mask[border[i][1] * width + border[i][0]]) {
+  for (let i = 0; i <= edge.length; i++) {
+    if (i < edge.length && mask[edge[i].y * width + edge[i].x]) {
       if (start < 0) start = i;
       gap = 0;
-    } else if (start >= 0 && (++gap > 2 || i === border.length)) {
+    } else if (start >= 0 && (++gap > 2 || i === edge.length)) {
       if (i - gap - start >= 2) found.push([start, i - gap]);
       start = -1;
     }
@@ -165,13 +152,17 @@ function walk(mask, width, height, x0, y0, angle) {
   return { pixels, length };
 }
 
-/** Centra la recta en el tubo. */
+/** Centra la recta en el tubo; si también se ve antes de la hoja, eso la hace más exacta. */
 function refine(mask, width, height, { entry, x: x0, y: y0, angle, length }, inside) {
   const on = (x, y) => x > 0 && y > 0 && x < width - 1 && y < height - 1 && mask[y * width + x];
+  let back = 0;
+  for (let gap = 0; gap <= 3 && back < MAX_BACK; back++) {
+    gap = on(Math.round(x0 - Math.cos(angle) * back), Math.round(y0 - Math.sin(angle) * back)) ? 0 : gap + 1;
+  }
   for (let pass = 0; pass < 2; pass++) {
     const ux = Math.cos(angle), uy = Math.sin(angle);
     let n = 0, sx = 0, sy = 0, xx = 0, xy = 0, yy = 0;
-    for (let r = 0; r <= length; r++) {
+    for (let r = -back; r <= length; r++) {
       for (let o = -7; o <= 7; o++) {
         const x = Math.round(x0 + ux * r - uy * o), y = Math.round(y0 + uy * r + ux * o);
         if (!on(x, y)) continue;
@@ -212,16 +203,13 @@ function reach(mask, width, height, base, angle, inside, other = null) {
   return { length, entered, x: tip.x, y: tip.y };
 }
 
-const ENTRY_SLACK = 80;
 const median = (values) => [...values].sort((a, b) => a - b)[values.length >> 1];
 
 /** Lo que distingue a una pinza: su inclinación y por dónde entra. */
 export function describeHand(shafts) {
   const angle = median(shafts.map((s) => s.angle)), entry = median(shafts.map((s) => s.entry));
-  const entries = shafts.map((s) => s.entry);
   return {
     angle, entry,
-    entryRange: [Math.min(...entries) - ENTRY_SLACK, Math.max(...entries) + ENTRY_SLACK],
     angleSpread: Math.max(0.12, 1.5 * median(shafts.map((s) => Math.abs(s.angle - angle)))),
     entrySpread: Math.max(25, 1.5 * median(shafts.map((s) => Math.abs(s.entry - entry)))),
   };
@@ -237,7 +225,6 @@ export function createHands(known) {
   function cost(shaft, hand) {
     if (!shaft) return 0;
     const k = known[hand], p = last[hand];
-    if (shaft.entry < k.entryRange[0] || shaft.entry > k.entryRange[1]) return Infinity;
     let c = Math.abs(shaft.angle - k.angle) / k.angleSpread + (0.5 * Math.abs(shaft.entry - k.entry)) / k.entrySpread;
     if (p) c += Math.abs(shaft.angle - p.angle) / 0.075 + Math.min(3, Math.hypot(shaft.x - p.x, shaft.y - p.y) / 25);
     return c - Math.min(1, shaft.length / 100) - MAX_COST;

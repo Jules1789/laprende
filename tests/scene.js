@@ -12,13 +12,14 @@ const toSegment = (x, y, a, b) => {
  * tubo metálico ~95, tubo negro ~45 y sombra al 88 %.
  * rods: [{ from, to, tone, shadow }]; shift corre la hoja en píxeles.
  */
-export function scene({ rods = [], blob = null, shift = 0, light = 1, seed = 1 } = {}) {
+export function scene({ rods = [], blob = null, floor = 0, shift = 0, light = 1, seed = 1 } = {}) {
   let s = seed;
   const noise = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff - 0.5) * 5;
   const gray = new Float32Array(W * H);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       let v = y > 25 + shift ? 172 - 0.1 * Math.abs(x - 160) : 110;
+      if (floor && y > 170 + shift) v = floor;
       for (const c of CORNERS) {
         const dx = Math.abs(x - c.x), dy = Math.abs(y - c.y - shift);
         if ((dx <= 5 && dy < 1) || (dy <= 5 && dx < 1)) v = 40;

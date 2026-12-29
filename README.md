@@ -6,14 +6,14 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 
 **[Abrir la app](https://jules1789.github.io/laprende/)** · [Ver la demostración](https://jules1789.github.io/laprende/?demo=1) · [Imprimir la hoja](https://jules1789.github.io/laprende/hoja.html)
 
-> **Prototipo.** Solo se ha probado con cámara y pinzas simuladas; falta la prueba en una caja real. Es una herramienta de práctica: no certifica competencia quirúrgica.
+> **Prototipo.** El reconocimiento de pinzas se midió con un video de una caja real; falta probar la app completa en un teléfono. Es una herramienta de práctica: no certifica competencia quirúrgica.
 
 ## Cómo funciona
 
 1. Imprime la hoja al 100 % y ponla en el piso de la caja.
-2. Pon cinta mate en la punta de cada pinza: verde en la izquierda y azul en la derecha.
-3. Fija el teléfono en horizontal sobre la caja, con las cuatro cruces a la vista.
-4. Calibra, haz la prueba de seguimiento y juega el Nivel 1.
+2. Fija el teléfono en horizontal sobre la caja, con las cuatro cruces a la vista y luz pareja.
+3. Marca las cruces y escanea tus pinzas: primero la caja vacía, luego cada pinza. Sirven de cualquier marca, sin cintas.
+4. Haz la prueba de seguimiento y juega el Nivel 1.
 
 La calidad vale 80 % y la velocidad 20 %. Las tres estrellas son solo para el 100 %.
 

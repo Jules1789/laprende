@@ -48,9 +48,15 @@ El usuario eligió el teléfono por costo y disponibilidad.
 
 - Teléfono fijo sobre la caja, con luz dentro.
 - Hoja impresa en el piso de la caja, con marcas en las esquinas para calibrar la escala y con dos zonas: izquierda y derecha.
-- Cinta de un color en la pinza izquierda y de otro en la derecha, cerca de la punta.
+- Pinzas sin cintas ni marcas (cambio del 2026-12-29, pedido por el usuario: las cintas no se consiguen, no pegan y estorban al abrir la pinza).
 - Objetos de un tercer color para transferir.
-- La app calibra los colores tocándolos en la pantalla, porque cambian con la luz de cada caja.
+- Escaneo antes de practicar: caja vacía, pinza izquierda sola y pinza derecha sola.
+
+### Reconocimiento sin marcas
+
+La app aprende la caja vacía y busca tubos rectos que crucen la orilla de la hoja (a 8 mm por fuera de las cruces). Distingue las manos por la inclinación y el lugar de entrada, así que las pinzas pueden ser iguales. No supone un punto de giro fijo: en el video del usuario las pinzas también se desplazan de lado. El fondo se adapta poco a poco y las cruces se siguen solas, porque la hoja se corrió hasta 5 px en dos minutos y medio.
+
+Límites: necesita que se vea papel blanco alrededor de las cruces, luz sin sombras fuertes y pinzas que entren por abajo o por los lados con distinta inclinación. No sabe si la pinza está abierta o girada.
 
 ## Ejercicios
 
