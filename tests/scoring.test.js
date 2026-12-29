@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { score, LEVEL1_TARGET_MS } from '../public/js/scoring.js';
+import { score, LEVEL1_TARGET_MS, LEVEL2_WEIGHTS } from '../public/js/scoring.js';
 import { loadRecord, saveRecord } from '../public/js/records.js';
 
 const base = {
@@ -67,3 +67,11 @@ test('los tramos buenos no compensan un rodeo', () => {
 });
 test('el rodeo no se cobra dos veces', () =>
   assert.equal(score({ ...base, pathMm: 3000, detourMm: 300 }).parts.economy, 50));
+
+test('en el nivel 2 cada error quita 8 puntos', () => {
+  const run = (errors) => score({
+    finished: true, elapsedMs: 80000, targetMs: 90000, pathMm: 100, idealMm: 100, errors, pauses: 0, weights: LEVEL2_WEIGHTS,
+  });
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => run(n).percent), [100, 92, 84, 76, 68]);
+  assert.deepEqual([run(0).stars, run(3).stars, run(4).stars], [3, 2, 1]);
+});
