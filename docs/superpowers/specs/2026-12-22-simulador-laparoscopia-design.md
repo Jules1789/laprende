@@ -52,6 +52,10 @@ El usuario eligió el teléfono por costo y disponibilidad.
 - Objetos de un tercer color para transferir.
 - Escaneo antes de practicar: caja vacía, pinza izquierda sola y pinza derecha sola.
 
+### Tamaño de la hoja
+
+Se elige al imprimir, de 10 a 20 cm entre las cruces 1 y 2; la inicial es de 14 cm (cambio del 2026-12-29, pedido por el usuario: la de 20 no cabía bien y los endotrainers varían). Toda la hoja se escala junta, así que la app no pregunta el tamaño. Los blancos y las medidas en mm de este documento corresponden a la hoja de 20 cm y se reducen en proporción.
+
 ### Reconocimiento sin marcas
 
 La app aprende la caja vacía y busca tubos rectos que crucen la orilla de la hoja (a 8 mm por fuera de las cruces). Distingue las manos por la inclinación y el lugar de entrada, así que las pinzas pueden ser iguales. No supone un punto de giro fijo: en el video del usuario las pinzas también se desplazan de lado. El fondo se adapta poco a poco y las cruces se siguen solas, porque la hoja se corrió hasta 5 px en dos minutos y medio.

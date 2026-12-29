@@ -33,6 +33,7 @@ export function sheetArea(corners, width, height) {
 const HALF = 7;           // medio lado del recorte alrededor de cada cruz
 const REACH = 3;          // cuánto puede correrse entre una búsqueda y otra
 const MAX_ERROR = 14;     // diferencia media de grises para darla por buena
+const MAX_OF_CONTRAST = 0.6; // y menor que la de un papel vacío: una cruz chica apenas mancha el recorte
 const SMOOTH = 0.3;
 
 /** Sigue las cuatro cruces, porque la hoja y el teléfono se corren un poco al practicar. */
@@ -40,6 +41,7 @@ export function createSheetTracker(gray, width, height, corners) {
   const patches = corners.map(({ x, y }) => cut(gray, Math.round(x), Math.round(y)));
   const start = corners.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }));
   const moved = corners.map(() => ({ x: 0, y: 0 }));
+  const limits = patches.map((patch) => Math.min(MAX_ERROR, MAX_OF_CONTRAST * contrast(patch)));
 
   function cut(image, cx, cy) {
     const values = new Float32Array((2 * HALF + 1) ** 2).fill(NaN); // NaN: fuera de la imagen
@@ -53,6 +55,12 @@ export function createSheetTracker(gray, width, height, corners) {
       }
     }
     return { values, mean: n ? sum / n : 0, n };
+  }
+
+  function contrast({ values, mean, n }) {
+    let sum = 0;
+    for (const v of values) if (v === v) sum += Math.abs(v - mean);
+    return n ? sum / n : 0;
   }
 
   function difference(a, b) {
@@ -82,7 +90,7 @@ export function createSheetTracker(gray, width, height, corners) {
             if (c < best.cost) best = { cost: c, dx, dy };
           }
         }
-        if (best.cost > MAX_ERROR) return; // tapada: se queda donde estaba
+        if (best.cost > limits[i]) return; // tapada: se queda donde estaba
         const x = baseX + best.dx + vertex(cost(best.dx - 1, best.dy), best.cost, cost(best.dx + 1, best.dy)) - start[i].x;
         const y = baseY + best.dy + vertex(cost(best.dx, best.dy - 1), best.cost, cost(best.dx, best.dy + 1)) - start[i].y;
         moved[i].x += SMOOTH * (x - moved[i].x);

@@ -4,32 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
-<title>Hoja de calibración de Laprende</title>
+<title>Hoja de Laprende</title>
+<link rel="stylesheet" href="styles.css">
 <style>
   @page { size: 279.4mm 215.9mm; margin: 0; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #fff; color: #000; }
-  svg { display: block; width: 279.4mm; height: 215.8mm; }
-  .aviso { padding: 12px 16px; font-size: 16px; line-height: 1.5; }
-  @media print { .aviso { display: none; } }
+  #ajuste { max-width: 760px; margin: 0 auto; padding: 20px 24px; display: grid; gap: 12px; }
+  #ajuste label { font-weight: 700; }
+  #ajuste input { width: 100%; height: 44px; margin: 0; }
+  #medidas { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #ajuste button { justify-self: start; }
+  #hoja { max-width: 760px; margin: 0 auto 24px; padding: 0 24px; }
+  #hoja svg { display: block; width: 100%; height: auto; background: #fff; }
+  @media print {
+    html, body { height: auto; background: #fff; }
+    #ajuste { display: none; }
+    #hoja { max-width: none; margin: 0; padding: 0; }
+    #hoja svg { width: 279.4mm; height: 215.8mm; }
+  }
 </style>
 </head>
 <body>
-<p class="aviso"><strong>Imprime al 100 %, sin ajustar a la página</strong>, en hoja carta horizontal.
-Al terminar, mide con una regla la línea entre las cruces 1 y 2: debe medir 200 mm.</p>
-<svg viewBox="0 0 279.4 215.8" role="img" aria-label="Hoja con cuatro cruces numeradas y dos zonas">
-  <defs><path id="cruz" d="M-6 0H6M0-6V6" stroke="#000" stroke-width="1.2" fill="none"/></defs>
-  <g transform="translate(39.7 33)">
-    <rect width="200" height="150" fill="none" stroke="#bbb" stroke-width=".4"/>
-    <path d="M100 0V150" stroke="#888" stroke-width=".6" stroke-dasharray="4 3"/>
-    <use href="#cruz" x="0" y="0"/><use href="#cruz" x="200" y="0"/>
-    <use href="#cruz" x="200" y="150"/><use href="#cruz" x="0" y="150"/>
-    <g font-family="sans-serif" font-size="8" text-anchor="middle">
-      <text x="-12" y="-4">1</text><text x="212" y="-4">2</text>
-      <text x="212" y="160">3</text><text x="-12" y="160">4</text>
-      <g fill="#777"><text x="50" y="-8">IZQUIERDA</text><text x="150" y="-8">DERECHA</text></g>
-      <text x="100" y="170" font-size="4">Imprime al 100 %, sin ajustar a la página. De la cruz 1 a la 2 debe haber 200 mm.</text>
-    </g>
-  </g>
-</svg>
+<main id="ajuste">
+  <h1>Hoja para tu endotrainer</h1>
+  <p>Mide el piso de tu caja y elige la hoja más grande que quepa plana.</p>
+  <label for="ancho">Tamaño de la hoja</label>
+  <input id="ancho" type="range" step="1" aria-describedby="medidas">
+  <p id="medidas" aria-live="polite"></p>
+  <button id="imprimir" class="primary">Imprimir</button>
+  <p class="note">Imprime en hoja carta horizontal, al 100 %, y recorta por la línea punteada. La app se adapta sola al tamaño que elijas.</p>
+</main>
+<div id="hoja"></div>
+<script type="module" src="js/hoja.js"></script>
 </body>
 </html>

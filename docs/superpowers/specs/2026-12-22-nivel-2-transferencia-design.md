@@ -14,7 +14,7 @@ Practicar el paso de un objeto real de una pinza a la otra, en el aire, con mate
 ## Material
 
 - Seis aros o ligas gruesas del mismo color **[usuario: aros o ligas de color]**, rojos o naranjas, de unos 20 mm por fuera y al menos 4 mm de grosor. Nunca verdes ni azules.
-- Hoja propia del nivel 2 **[usuario: sobre la hoja impresa]**: las mismas cuatro cruces y medidas de la hoja actual, más seis círculos grises de 30 mm en cada lado (dos columnas de tres).
+- Hoja propia del nivel 2 **[usuario: sobre la hoja impresa]**: las mismas cuatro cruces y medidas de la hoja actual, más seis círculos grises de 30 mm en cada lado (dos columnas de tres). Medidas de la hoja de 20 cm: desde el 2026-12-29 el tamaño es ajustable. Pendiente antes de construir: comprobar que los aros de 20 mm quepan en las hojas chicas o fijar un tamaño mínimo para este nivel.
 - Al calibrar se toca un tercer color: el del aro.
 
 ## Ejercicio

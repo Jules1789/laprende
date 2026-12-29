@@ -1,4 +1,7 @@
-/** Medidas en mm entre las cruces de la hoja impresa. */
+/**
+ * Medidas entre las cruces, en unidades de la hoja. Se imprime de cualquier tamaño y todo
+ * lo demás es proporcional: lo que el código llama mm solo es exacto en la de 20 cm.
+ */
 export const SHEET = { width: 200, height: 150 };
 const MIN_AREA = 1000;
 const MIN_SIDE = 30;

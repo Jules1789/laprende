@@ -10,7 +10,7 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 
 ## Cómo funciona
 
-1. Imprime la hoja al 100 % y ponla en el piso de la caja.
+1. Elige el tamaño de la hoja según tu caja (de 10 a 20 cm entre cruces), imprímela, recórtala y ponla en el piso.
 2. Fija el teléfono en horizontal sobre la caja, con las cuatro cruces a la vista y luz pareja.
 3. Marca las cruces y escanea tus pinzas: primero la caja vacía, luego cada pinza. Sirven de cualquier marca, sin cintas.
 4. Haz la prueba de seguimiento y juega el Nivel 1.

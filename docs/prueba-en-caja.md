@@ -11,7 +11,7 @@ Objetivo: saber si el teléfono sigue bien tus pinzas. De esto depende que const
 
 ## Preparación
 
-1. Imprime https://jules1789.github.io/laprende/hoja.html al 100 %, en carta horizontal. Entre las cruces 1 y 2 debe haber 200 mm.
+1. Imprime https://jules1789.github.io/laprende/hoja.html al 100 %, en carta horizontal. Antes elige la más grande que quepa plana en tu caja y luego recórtala por la línea punteada.
 2. Pon la hoja en el piso de la caja, con la cruz 1 arriba a la izquierda según la imagen del teléfono.
 3. Fija el teléfono en horizontal. Las cuatro cruces deben verse completas, con papel blanco alrededor.
 4. Pega la hoja con un poco de cinta adhesiva en las esquinas, para que no se corra.
