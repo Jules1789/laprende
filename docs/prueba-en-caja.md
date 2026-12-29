@@ -1,6 +1,6 @@
 # Prueba en la caja real
 
-Objetivo: saber si el teléfono sigue bien tus pinzas y los aros del nivel 2.
+Objetivo: saber si el teléfono sigue bien tus pinzas y los aros de Transferencia.
 
 ## Necesitas
 
@@ -23,22 +23,21 @@ Objetivo: saber si el teléfono sigue bien tus pinzas y los aros del nivel 2.
 3. Toca las cruces 1, 2, 3 y 4.
 4. Saca las dos pinzas, toca **Empezar escaneo** y sigue las indicaciones: caja vacía, solo la izquierda, solo la derecha.
 5. Haz la prueba de seguimiento: recorre la hoja con las dos pinzas, sin sacarlas de la imagen.
-6. Sube el volumen y juega el Nivel 1 tres veces. En una, da un rodeo a propósito para ver si el mapa lo señala.
+6. Toca **Elegir ejercicio**, sube el volumen y juega tres veces el nivel 1 de Conoce tus pinzas. En una, da un rodeo a propósito para ver si el mapa lo señala.
 
-## Nivel 2, con aros reales
+## Los demás ejercicios
 
-1. Al terminar el Nivel 1, toca **Siguiente nivel** y luego **Acomodar los aros**.
+1. Juega el nivel 1 y el nivel 5 de cada uno. Si el 5 te sale bien, prueba el 10.
+2. Anota si contó errores que no hiciste y en qué nivel.
+3. Juega los minijuegos y, si hay alguien más, un torneo.
+4. Anota si algún nivel resultó demasiado fácil, imposible o difícil de ver.
+
+## Transferencia, con aros reales
+
+1. Elige Transferencia, nivel 1, y toca **Acomodar los aros**.
 2. Pon un aro en cada círculo verde y toca uno en la pantalla. Cuando los seis lleven un segundo en su lugar, empieza la cuenta.
 3. Pasa los seis a la derecha y regrésalos.
 4. En otro intento, haz a propósito un error de cada tipo: deja caer un aro, lleva otro sin pasarlo y suelta otro fuera de su círculo. Anota si los contó bien.
-
-## Niveles 3 y 4 y minijuegos
-
-1. Juega cada nivel dos veces. Anota si contó salidas o sueltas que no hubo.
-2. Juega los tres minijuegos y, si hay alguien más, un torneo.
-3. Anota si algo resultó demasiado fácil, imposible o difícil de ver.
-
-## Si el nivel 2 falla
 
 Si no reconoce los aros o cuenta errores que no hubo, graba un video de uno o dos minutos: cierra la app sin mover el teléfono, abre la cámara normal en horizontal y repite los pases. Que solo se vea la caja, sin personas ni datos de pacientes. Guárdalo fuera de la carpeta del proyecto, porque esa carpeta se publica en internet.
 
@@ -55,9 +54,9 @@ Si no reconoce los aros o cuenta errores que no hubo, graba un video de uno o do
 | ¿El mapa se parece a lo que hiciste? | Sí | |
 | ¿Se oyen bien los sonidos? | Sí | |
 | ¿Contó los seis aros en su círculo? | Sí | |
-| ¿Contó bien los pases y los errores del nivel 2? | Sí | |
-| ¿Los niveles 3 y 4 contaron errores que no hubo? | No | |
-| Tiempo de cada intento | Para ajustar las metas de 30, 90, 45 y 60 s | |
+| ¿Contó bien los pases y los errores de Transferencia? | Sí | |
+| ¿Algún nivel contó errores que no hubo? ¿Cuál? | No | |
+| Tiempo de cada intento | Para ajustar las metas | |
 
 ## Si algo falla
 

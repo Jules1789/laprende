@@ -3,6 +3,7 @@ const HOLD_MS = 300;
 const SHAKE_MS = 100; // salirse menos que esto es temblor de la imagen
 const LOST_MS = 200;
 const MIN_GAP_MM = 40;
+const CLEAR_MM = 25;
 const AREA = { minX: 20, maxX: 180, minY: 20, maxY: 130 };
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -10,29 +11,28 @@ const other = (hand) => (hand === 'left' ? 'right' : 'left');
 
 /** Con `shuffled` la mano ya no se alterna, pero nunca toca más de dos veces seguidas. */
 export function makeTargets(random = Math.random, { count = 10, radius = HIT_RADIUS_MM, shuffled = false } = {}) {
-  const targets = [];
+  const targets = [], last = { left: null, right: null };
   for (let i = 0; i < count; i++) {
-    const previous = targets[i - 1];
+    let hand = i % 2 ? 'right' : 'left';
+    if (shuffled) {
+      hand = random() < 0.5 ? 'left' : 'right';
+      if (i > 1 && targets[i - 1].hand === hand && targets[i - 2].hand === hand) hand = other(hand);
+    }
+    const previous = targets[i - 1], resting = last[other(hand)];
+    // Lejos del anterior, y nunca debajo de la otra pinza, que se quedó en su último blanco.
+    const fits = (q) => (!previous || distance(q, previous) >= MIN_GAP_MM) && (!resting || distance(q, resting) >= CLEAR_MM);
     let p;
     for (let tries = 0; tries < 50; tries++) {
       p = {
         x: AREA.minX + random() * (AREA.maxX - AREA.minX),
         y: AREA.minY + random() * (AREA.maxY - AREA.minY),
       };
-      if (!previous || distance(p, previous) >= MIN_GAP_MM) break;
+      if (fits(p)) break;
       p = null;
     }
-    // Sin suerte al azar: la esquina opuesta siempre queda lejos.
-    p ??= {
-      x: previous.x < 100 ? AREA.maxX : AREA.minX,
-      y: previous.y < 75 ? AREA.maxY : AREA.minY,
-    };
-    let hand = i % 2 ? 'right' : 'left';
-    if (shuffled) {
-      hand = random() < 0.5 ? 'left' : 'right';
-      if (i > 1 && targets[i - 1].hand === hand && targets[i - 2].hand === hand) hand = other(hand);
-    }
-    targets.push({ ...p, hand, radius });
+    // Sin suerte al azar: alguna esquina siempre queda lejos de las dos.
+    p ??= [AREA.minX, AREA.maxX].flatMap((x) => [AREA.minY, AREA.maxY].map((y) => ({ x, y }))).find(fits);
+    targets.push(last[hand] = { ...p, hand, radius });
   }
   return targets;
 }

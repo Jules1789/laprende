@@ -45,6 +45,16 @@ test('todas las formas caben en la hoja, con espacio para el camino', () => {
   }
 });
 
+test('ningún blanco aparece debajo de la otra pinza', () => {
+  for (const { settings } of of(1)) for (let s = 1; s <= 60; s++) {
+    const targets = makeTargets(seeded(s), settings);
+    targets.forEach((target, i) => {
+      const resting = targets.slice(0, i).findLast((q) => q.hand !== target.hand);
+      if (resting) assert.ok(Math.hypot(target.x - resting.x, target.y - resting.y) >= 25, `${i}`);
+    });
+  }
+});
+
 /** Juega un nivel entero y lo califica como la app. */
 function play({ exercise, settings }, options) {
   const random = seeded(5), motion = createMotion(), route = createRoute();

@@ -40,10 +40,9 @@ El teléfono hace de laparoscopio sobre una caja real: se practica con pinzas y 
 
 Ya funciona:
 
-- calibración, escaneo de pinzas, prueba de seguimiento y Nivel 1 "Conoce tus pinzas", jugado en un teléfono con caja y pinzas reales;
-- Nivel 2 "Transferencia", con seis aros de color: probado solo con aros simulados;
-- Nivel 3 "Sigue el camino" y Nivel 4 "Sostén y trabaja", para principiantes y sin material: probados solo con pinzas simuladas;
-- minijuegos Burbujas, Control de daños y Memoria, con récord propio y torneo de 2 a 4 jugadores por turnos;
+- calibración, escaneo de pinzas, prueba de seguimiento y nivel 1 de "Conoce tus pinzas", jugado en un teléfono con caja y pinzas reales;
+- seis ejercicios de 10 niveles, cada vez más difíciles: Conoce tus pinzas, Sigue el camino, Sostén y trabaja, Dos a la vez, No lo pierdas y Transferencia (este con seis aros de color); salvo lo anterior, probados solo con pinzas y aros simulados;
+- minijuegos Burbujas, Control de daños y Memoria, de 10 niveles, con récord propio y torneo de 2 a 4 jugadores por turnos;
 - porcentaje, estrellas, desglose y récord guardado en el teléfono;
 - historial de intentos en el teléfono, comparación de los últimos con los anteriores y resumen para compartir;
 - resultado con mapa del recorrido, un solo consejo por intento y sonidos que se pueden silenciar.
@@ -55,9 +54,10 @@ Reglas confirmadas:
 - Un rodeo claro siempre baja la calidad, aunque el resto del recorrido haya sido directo.
 - Tono de entrenador, con sonido y estrellas que caen una por una (elegido el 2026-12-22).
 - Verde y azul significan pinza izquierda y derecha; la interfaz no los usa para nada más.
-- Los niveles no se bloquean: se puede pasar al siguiente desde el resultado o la prueba de seguimiento.
-- Del Nivel 2 al 4 cada error quita 8 puntos del resultado.
-- Los minijuegos dan puntos, no estrellas, y no cambian el récord de los niveles.
+- Los niveles no se bloquean: la app propone el siguiente, pero se puede elegir cualquiera.
+- Cada error quita 8 puntos del resultado; en Conoce tus pinzas, 4.8.
+- El temblor de la imagen no cuenta como recorrido: un intento perfecto debe poder llegar a 100 %.
+- Los minijuegos dan puntos, no estrellas; un nivel se supera al llegar a su meta. No cambian el récord de los niveles.
 
 Límites:
 
@@ -72,7 +72,7 @@ Distribución: gratis y abierto, desde un enlace.
 Por decidir:
 
 - si el resumen que comparte cada persona le basta al médico supervisor, ya que no hay cuentas;
-- la meta de 30 segundos del Nivel 1, provisional hasta tener tiempos reales;
+- las metas de tiempo y de puntos de todos los niveles, provisionales hasta tener resultados reales;
 - los lentes Meta, posible segunda etapa.
 
 ## Brand Commitments

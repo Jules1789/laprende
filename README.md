@@ -6,19 +6,21 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 
 **[Abrir la app](https://jules1789.github.io/laprende/)** · [Ver la demostración](https://jules1789.github.io/laprende/?demo=1) · [Imprimir la hoja](https://jules1789.github.io/laprende/hoja.html)
 
-> **Prototipo.** El Nivel 1 ya se jugó en un teléfono con una caja y pinzas reales. Los niveles 2, 3 y 4 y los minijuegos solo se han probado con pinzas y aros simulados. Es una herramienta de práctica: no certifica competencia quirúrgica.
+> **Prototipo.** El nivel 1 de Conoce tus pinzas ya se jugó en un teléfono con una caja y pinzas reales. Lo demás solo se ha probado con pinzas y aros simulados. Es una herramienta de práctica: no certifica competencia quirúrgica.
 
 ## Cómo funciona
 
 1. Elige el tamaño de la hoja según tu caja (de 10 a 20 cm entre cruces), imprímela, recórtala y ponla en el piso.
 2. Fija el teléfono en horizontal sobre la caja, con las cuatro cruces a la vista y luz pareja. Puedes encender el flash desde la app.
 3. Marca las cruces y escanea tus pinzas: primero la caja vacía, luego cada pinza. Sirven de cualquier marca, sin cintas.
-4. Haz la prueba de seguimiento y elige nivel:
-   - **Nivel 1, Conoce tus pinzas:** lleva cada pinza al blanco que le toca.
-   - **Nivel 2, Transferencia:** pasa seis aros de una pinza a la otra, y de regreso. Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. La app dibuja los círculos sobre la imagen, así que sirve la misma hoja.
-   - **Nivel 3, Sigue el camino:** recorre cuatro caminos con la punta, sin salirte.
-   - **Nivel 4, Sostén y trabaja:** una pinza sostiene mientras la otra toca los blancos.
-5. En **Minijuegos** hay Burbujas, Control de daños y Memoria, solos o en un torneo por turnos de 2 a 4 jugadores.
+4. Haz la prueba de seguimiento y elige un ejercicio. Son seis, con 10 niveles cada vez más difíciles:
+   - **Conoce tus pinzas:** lleva cada pinza al blanco que le toca.
+   - **Sigue el camino:** recorre los caminos con la punta, sin salirte.
+   - **Sostén y trabaja:** una pinza sostiene mientras la otra toca los blancos.
+   - **Dos a la vez:** pon las dos puntas en su círculo al mismo tiempo.
+   - **No lo pierdas:** sigue con la punta un círculo que se mueve.
+   - **Transferencia:** pasa seis aros de una pinza a la otra, y de regreso. Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. La app dibuja los círculos sobre la imagen, así que sirve la misma hoja.
+5. En **Minijuegos** hay Burbujas, Control de daños y Memoria, con 10 niveles cada uno, y un torneo por turnos de 2 a 4 jugadores.
 
 La calidad vale 80 % y la velocidad 20 %. Las tres estrellas son solo para el 100 %.
 

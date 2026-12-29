@@ -64,7 +64,7 @@ button:disabled { opacity: .6; cursor: default; }
 
 /* ---------- Mi avance ---------- */
 #progress {
-  max-width: 960px; margin: 0 auto; display: grid; gap: 12px;
+  max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
   padding: 16px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
 }
 #progress header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -74,7 +74,7 @@ button:disabled { opacity: .6; cursor: default; }
   border: 1.5px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 600;
 }
 #progress h2 { font-size: 1rem; }
-.progress-grid { display: grid; gap: 24px; }
+.progress-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .progress-grid section { min-width: 0; }
 #progress-text { font-size: 1.125rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
 #chart-detail { color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -213,6 +213,8 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   #hud span { font-size: 1rem; padding: 5px 9px; white-space: nowrap; }
   #hud button { padding: 0 14px; }
   #hud { flex-wrap: wrap; }
+  #progress header { flex-wrap: wrap; }
+  #progress-levels { order: 1; width: 100%; max-width: none; }
 }
 @media (max-height: 480px) {
   h1 { font-size: 2rem; }
