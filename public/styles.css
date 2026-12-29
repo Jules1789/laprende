@@ -113,7 +113,9 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 #hud span { background: var(--paper); padding: 5px 12px; border-radius: 6px; font-size: 1.125rem; font-weight: 700; }
 #hud span:empty { display: none; }
 #hud button, #tools button { background: var(--paper); }
-#hud button { margin-left: auto; pointer-events: auto; }
+#hud button { pointer-events: auto; }
+#again { margin-left: auto; }
+#again[hidden] + #pause { margin-left: auto; }
 #prompt {
   position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%;
   transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
@@ -204,6 +206,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   #panel-map svg { flex: none; }
   #hud span { font-size: 1rem; padding: 5px 9px; white-space: nowrap; }
   #hud button { padding: 0 14px; }
+  #hud { flex-wrap: wrap; }
 }
 @media (max-height: 480px) {
   h1 { font-size: 2rem; }

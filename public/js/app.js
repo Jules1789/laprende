@@ -500,7 +500,7 @@ function play() {
   lossShown = false;
   noticeUntil = 0;
   mode = 'level';
-  $('hud').hidden = false;
+  $('hud').hidden = $('again').hidden = false;
 }
 
 /** Avisa en el momento si no se ve la pinza a la que le toca. */
@@ -632,6 +632,7 @@ function beginPlacing() {
   mode = 'place';
   noticeUntil = 0;
   $('hud').hidden = false;
+  $('again').hidden = true; // todavía no hay nada que reiniciar
   $('hud-time').textContent = $('hud-errors').textContent = '';
   if (!demo) return;
   const { x, y } = demo.placeRings(), k = small.width / view.width;
@@ -915,6 +916,15 @@ function interrupt() {
   showPause('El reloj está detenido. Si moviste el teléfono, recalibra.');
 }
 
+/** Empieza de cero lo que se está jugando, sin guardar el intento. En el torneo se repite el turno. */
+function restartGame() {
+  level = null;
+  $('hud').hidden = true;
+  showPrompt('');
+  if (number === 0) startMini(mini, party?.turn());
+  else LEVELS[number - 1].repeat();
+}
+
 function showPause(text) {
   mode = 'paused';
   showPanel({
@@ -922,6 +932,7 @@ function showPause(text) {
     text,
     actions: [
       ['Continuar', resume],
+      ['Reiniciar', restartGame],
       ['Recalibrar', beginCalibration],
       ['Terminar', finishLevel],
       [soundLabel(), () => { toggleSound(); showPause(text); }],
@@ -1176,6 +1187,7 @@ view.addEventListener('pointercancel', releasePointer);
 $('start').addEventListener('click', start);
 $('progress-open').addEventListener('click', progressScreen.open);
 $('pause').addEventListener('click', interrupt);
+$('again').addEventListener('click', () => { if (mode === 'level') restartGame(); });
 $('sound').addEventListener('click', toggleSound);
 document.addEventListener('click', sound.unlock, { capture: true });
 $('restart').addEventListener('click', beginCalibration);
