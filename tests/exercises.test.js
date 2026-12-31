@@ -12,11 +12,10 @@ import { player, cameraShake } from './play.js';
 
 const of = (id) => LEVELS.filter((l) => l.exercise.id === id);
 
-test('hay 60 niveles con nombre y clave propios', () => {
+test('cada nivel tiene nombre y clave propios', () => {
   assert.equal(LEVELS.length, EXERCISES.length * GRADES);
-  assert.equal(LEVELS.length, 60);
-  assert.equal(new Set(LEVELS.map((l) => l.key)).size, 60);
-  assert.equal(new Set(LEVELS.map((l) => l.name)).size, 60);
+  assert.equal(new Set(LEVELS.map((l) => l.key)).size, EXERCISES.length * GRADES);
+  assert.equal(new Set(LEVELS.map((l) => l.name)).size, EXERCISES.length * GRADES);
   for (const l of LEVELS) assert.doesNotMatch(l.text, /NaN|undefined|\.\d{3}/, l.text);
 });
 test('el nivel 1 conserva la clave y la meta de antes', () => {
@@ -27,7 +26,7 @@ test('el nivel 1 conserva la clave y la meta de antes', () => {
 });
 test('cada nivel es más difícil que el anterior y ninguno más fino que lo que ve la cámara', () => {
   // Más piezas, más chicas, más tiempo quieto o más rápido: algo sube y nada baja.
-  const HARDER = { count: 1, radius: -1, holdMs: 1, half: -1, spot: -1, rounds: 1, each: 1, speed: 1, trips: 1, paceMs: -1 };
+  const HARDER = { count: 1, radius: -1, holdMs: 1, half: -1, spot: -1, rounds: 1, each: 1, speed: 1, trips: 1, paceMs: -1, mazes: 1, steps: 1, turns: 1, holes: 1 };
   for (const { id, title } of EXERCISES) {
     const all = of(id).map((l) => l.settings);
     for (let i = 1; i < all.length; i++) {
@@ -55,8 +54,9 @@ test('ningún blanco aparece debajo de la otra pinza', () => {
   }
 });
 
-/** Juega un nivel entero y lo califica como la app. */
-function play({ exercise, settings }, options) {
+/** Juega un nivel entero y lo califica como la app. Con `detour`, cada punta pasea antes 4 veces el recorrido ideal. */
+function play({ exercise, settings }, { detour = false, ...options } = {}) {
+  if (detour) options.detour = 4 * play({ exercise, settings }, options).s.idealMm;
   const random = seeded(5), motion = createMotion(), route = createRoute();
   let game, targets;
   if (exercise.create) game = exercise.create(settings, random);
@@ -95,5 +95,10 @@ for (const { id, title } of EXERCISES.filter((e) => e.id !== 2)) {
       assert.equal(s.errors, 0, `${level.name}: ${s.errors} errores`);
       assert.equal(r.percent, 100, `${level.name}: el temblor baja la calificación a ${r.percent}`);
     }
+  });
+  if (id >= 7) test(`${title}: un rodeo claro baja la calificación`, () => {
+    const { done, s, r } = play(of(id)[0], { detour: true });
+    assert.ok(done && s.errors === 0);
+    assert.ok(r.parts.economy < 100 && r.percent < 100, `${r.percent}`);
   });
 }

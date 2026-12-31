@@ -4,6 +4,8 @@ import { createLevel3, LEVEL3_TARGET_MS, LANE_HALF } from './level3.js';
 import { createLevel4, makeRounds, LEVEL4_TARGET_MS, SPOT_RADIUS } from './level4.js';
 import { createLevel5, makePairs } from './level5.js';
 import { createLevel6, travelMs } from './level6.js';
+import { createLevel7 } from './level7.js';
+import { makeMazes } from './mazes.js';
 import { makeLane, makeLanes, LANES } from './lanes.js';
 import { EVERY_GRADE, ramp } from './grades.js';
 
@@ -44,7 +46,7 @@ const makeRides = (names) => names.map((name, i) => {
 });
 
 /**
- * Los seis ejercicios. `settings(grade)` da las medidas de un nivel; el nivel 1 conserva
+ * Los ejercicios. `settings(grade)` da las medidas de un nivel; el nivel 1 conserva
  * las de los primeros cuatro niveles, para que su récord siga valiendo.
  * `id` es el número con que se guardó siempre: no cambia aunque cambie el orden.
  */
@@ -101,6 +103,16 @@ export const EXERCISES = [
     create: (s) => createLevel6(makeRides(s.names), s),
   },
   {
+    id: 7, title: 'Empuja la pelota', unit: 'laberintos',
+    text: 'Empuja la pelota con la punta de cualquiera de las dos pinzas hasta la meta. Para dar vuelta, empújala desde otro lado. Si cae en un hoyo, regresa.',
+    settings(grade) {
+      const mazes = grade < 4 ? 2 : grade < 8 ? 3 : 4, steps = ramp(5, 9, grade), turns = ramp(2, 6, grade);
+      return { mazes, steps, turns, holes: ramp(1, 5, grade), half: ramp(12, 9, grade, 0.25), targetMs: mazes * (3000 + 2000 * steps + 2000 * turns) };
+    },
+    detail: (s) => `${s.mazes} laberintos, cada uno con ${s.turns} vueltas y ${s.holes === 1 ? 'un hoyo' : `${s.holes} hoyos`}.`,
+    create: (s, random) => createLevel7(makeMazes(random, s), s),
+  },
+  {
     id: 2, title: 'Transferencia', unit: 'pases',
     text: 'Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. Toma cada aro con la izquierda, pásalo en el aire a la derecha y déjalo en un círculo de su lado. Al terminar los seis, regrésalos.',
     settings(grade) {
@@ -111,7 +123,7 @@ export const EXERCISES = [
   },
 ];
 
-/** Los 60 niveles, en el orden en que se proponen. */
+/** Todos los niveles, en el orden en que se proponen. */
 export const LEVELS = EXERCISES.flatMap((exercise) => EVERY_GRADE.map((grade) => {
   const settings = exercise.settings(grade);
   return {

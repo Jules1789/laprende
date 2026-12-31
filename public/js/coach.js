@@ -35,6 +35,11 @@ const TIPS = {
     economy: 'La punta fue y vino dentro del círculo. Síguelo con un movimiento parejo.',
     pauses: 'Te detuviste a medio recorrido. Acompaña al círculo sin parar.',
   },
+  7: {
+    errors: 'La pelota cayó en un hoyo. Frena antes de cada vuelta y empuja con toques cortos.',
+    economy: 'Tus pinzas recorrieron de más. Rodea la pelota de cerca y usa la pinza que ya esté de ese lado.',
+    pauses: 'Te detuviste a medio laberinto. Decide de qué lado empujar mientras te acercas.',
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */
