@@ -51,6 +51,11 @@ const TIPS = {
     pauses: 'Te detuviste entre blancos. Ubica el siguiente sin descuidar la tensión.',
     detour: ({ hand, number }) => `Tu pinza ${NAMES[hand]} dio un rodeo ${number ? `hacia el blanco ${number}` : 'al apartar el tejido'}. La próxima vez, ve directo.`,
   },
+  10: {
+    errors: 'Tocaste el vaso. Trabaja en paralelo a él, no hacia él.',
+    economy: 'Tus pinzas recorrieron de más. Avanza en franjas y no regreses a donde ya está limpio.',
+    pauses: 'Te detuviste a medio tejido. Avanza despacio, pero sin parar.',
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */

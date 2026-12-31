@@ -194,6 +194,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 .legend .left, .dot.left, .route.left { --hand: var(--left); }
 .legend .right, .dot.right, .route.right { --hand: var(--right); }
 .lane { fill: none; stroke: #dfe2ec; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.lane.vessel { stroke: #d99c96; stroke-width: 8; }
 .slip { fill: none; stroke: var(--mark); stroke-width: 2.4; }
 .podium { max-height: 100%; }
 .podium rect { fill: var(--line); }

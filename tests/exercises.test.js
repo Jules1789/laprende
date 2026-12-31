@@ -26,7 +26,7 @@ test('el nivel 1 conserva la clave y la meta de antes', () => {
 });
 test('cada nivel es más difícil que el anterior y ninguno más fino que lo que ve la cámara', () => {
   // Más piezas, más chicas, más tiempo quieto o más rápido: algo sube y nada baja.
-  const HARDER = { count: 1, radius: -1, holdMs: 1, half: -1, spot: -1, rounds: 1, each: 1, speed: 1, trips: 1, paceMs: -1, mazes: 1, steps: 1, turns: 1, holes: 1, tilt: -1, slack: -1, zone: -1, drift: 1 };
+  const HARDER = { count: 1, radius: -1, holdMs: 1, half: -1, spot: -1, rounds: 1, each: 1, speed: 1, trips: 1, paceMs: -1, mazes: 1, steps: 1, turns: 1, holes: 1, tilt: -1, slack: -1, zone: -1, drift: 1, fields: 1, depth: 1, bend: 1, branches: 1, gap: -1 };
   for (const { id, title } of EXERCISES) {
     const all = of(id).map((l) => l.settings);
     for (let i = 1; i < all.length; i++) {

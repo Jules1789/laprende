@@ -7,6 +7,8 @@ import { createLevel6, travelMs } from './level6.js';
 import { createLevel7 } from './level7.js';
 import { createLevel8, makeTrips } from './level8.js';
 import { createLevel9, makeFlaps } from './level9.js';
+import { createLevel10 } from './level10.js';
+import { makeFields } from './tissue.js';
 import { makeMazes } from './mazes.js';
 import { makeLane, makeLanes, LANES } from './lanes.js';
 import { EVERY_GRADE, ramp } from './grades.js';
@@ -133,6 +135,16 @@ export const EXERCISES = [
     },
     detail: (s) => `${s.rounds * s.each} blancos, de ${s.each} en ${s.each}.${s.zone < 16 ? ` Zona ${Math.round(100 * (1 - s.zone / 16))} % más chica${s.drift ? ', y se mueve despacio' : ''}.` : ''}`,
     create: (s, random) => createLevel9(makeFlaps(random, s), s),
+  },
+  {
+    id: 10, title: 'Despega', unit: 'campos',
+    text: 'Retira el tejido pasando la punta despacio. Cada zona lleva la letra de su pinza. No toques el vaso: si sangra, sostén la punta encima hasta que pare.',
+    settings(grade) {
+      const fields = grade < 4 ? 2 : grade < 8 ? 3 : 4, depth = ramp(22, 34, grade);
+      return { fields, depth, bend: ramp(10, 26, grade), gap: ramp(9, 5, grade, 0.5), branches: ramp(0, 3, grade), targetMs: fields * (6000 + 500 * depth) };
+    },
+    detail: (s) => `${s.fields} campos${s.gap < 9 ? `, con el tejido ${Math.round(100 * (1 - s.gap / 9))} % más cerca del vaso` : ''}.${s.branches ? ` El vaso tiene ${s.branches === 1 ? 'una rama' : `${s.branches} ramas`}.` : ''}`,
+    create: (s, random) => createLevel10(makeFields(random, s)),
   },
   {
     id: 2, title: 'Transferencia', unit: 'pases',

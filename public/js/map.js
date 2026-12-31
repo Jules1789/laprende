@@ -41,9 +41,9 @@ export function mapSvg({ targets, done, lines, detour }) {
   return svg(label, `${direct}${routes.join('')}${dots.join('')}${mark}`);
 }
 
-/** Los caminos, por dónde pasó cada punta y dónde se salió. */
+/** Los caminos (o los vasos), por dónde pasó cada punta y dónde se salió. */
 export function laneMap({ lanes, traces, slips }) {
-  const roads = lanes.map((l) => `<path class="lane" d="${path(l.points)}"/>`).join('');
+  const roads = lanes.map((l) => `<path class="lane${l.vessel ? ' vessel' : ''}" d="${path(l.points)}"/>`).join('');
   const routes = ['left', 'right'].map((hand, i) => {
     const all = traces.filter((r) => r.hand === hand && r.points.length > 1);
     return all.length ? `<path class="route ${i ? 'right' : 'left'}" pathLength="1" d="${all.map((r) => path(r.points)).join('')}"/>` : '';
