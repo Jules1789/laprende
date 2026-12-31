@@ -118,3 +118,35 @@ test('Despega: con temblor, muchos intentos del nivel 10 se terminan sin errores
     assert.equal(game.state().errors, 0, `semilla ${seed}`);
   }
 });
+test('Despega: con temblor, una punta quieta sobre el vaso no sangra tras la pausa ni al volver a verla', () => {
+  for (const off of [0, 2, 3]) for (let seed = 1; seed <= 25; seed++) for (const how of ['pausa', 'perdida', 'campo nuevo']) {
+    const { game, p, is } = setup(P(60, 74), { shake: cameraShake(seeded(seed)) });
+    p.run(300, {});
+    if (how === 'pausa') { game.pause(p.now()); p.skip(5000); }
+    if (how === 'perdida') { p.hidden.left = true; p.run(1000, {}); p.hidden.left = false; }
+    Object.assign(p.tips.left, P(100 + off, 74));
+    if (how === 'pausa') game.resume(p.now());
+    if (how === 'campo nuevo') {
+      const fresh = createLevel10([field]), q = player(fresh, { shake: cameraShake(seeded(seed)) });
+      Object.assign(q.tips.left, P(100 + off, 74));
+      q.run(5000, {});
+      assert.equal(fresh.state().errors, 0, `${how}, a ${off}, semilla ${seed}`);
+      continue;
+    }
+    p.run(5000, {});
+    assert.equal(is('errors'), 0, `${how}, a ${off}, semilla ${seed}`);
+  }
+});
+test('Despega: con temblor, tardar en retirar la punta tras un sangrado no cuenta otro error', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const { p, is } = setup(P(80, 74), { speed: 20, shake: cameraShake(seeded(seed)) });
+    for (let i = 0; i < 200 && !is('bleed'); i++) p.step({ left: P(100, 74) });
+    for (let i = 0; i < 200 && is('bleed'); i++) p.step({ left: { ...p.tips.left } });
+    p.run(1000, {});
+    p.run(2000, { left: P(70, 74) });
+    assert.equal(is('errors'), 1, `semilla ${seed}`);
+  }
+});
+test('Despega: la descripción dice que se pueden usar las dos pinzas a la vez', () => {
+  assert.match(LEVELS.find((l) => l.key === 'nivel10').text, /las dos.*a la vez/);
+});

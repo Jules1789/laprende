@@ -110,3 +110,29 @@ test('Aparta y trabaja: con temblor, muchos intentos del nivel 10 se terminan si
     assert.equal(game.state().errors, 0, `semilla ${seed}`);
   }
 });
+test('Aparta y trabaja: dentro de la zona dibujada nunca se desgarra', () => {
+  // Con la zona corrida hacia abajo, su orilla queda más lejos que el tope de jalar.
+  const game = createLevel9([{ ...flap, pull: P(50, 86) }], { zone: 10, drift: 10 }), p = player(game), tip = P(41.5, 100.2);
+  p.run(1100, { left: flap.edge });
+  assert.equal(game.state().phase, 'pull');
+  Object.assign(p.tips.left, tip);
+  for (let i = 0; i < 12; i++) {
+    const { zoneAt } = game.state();
+    assert.ok(Math.hypot(tip.x - zoneAt.x, tip.y - zoneAt.y) <= 10);
+    p.step({ left: tip });
+  }
+  assert.deepEqual([game.state().errors, game.state().phase], [0, 'open']);
+});
+test('Aparta y trabaja: salirse de lado no se anuncia como jalar de más', () => {
+  const side = setup();
+  side.open();
+  side.p.run(1500, { left: P(48, 100) });
+  assert.equal(side.is('errors'), 1);
+  assert.match(side.notices.join(), /Te saliste de la zona/);
+  assert.doesNotMatch(side.notices.join(), /jalaste/);
+  const still = setup({ drift: 25 });
+  still.p.until('open');
+  still.p.run(6000, { left: { ...still.p.tips.left } });
+  assert.match(still.notices.join(), /que se mueve/);
+  assert.doesNotMatch(still.notices.join(), /jalaste/);
+});

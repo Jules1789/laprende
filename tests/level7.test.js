@@ -102,3 +102,18 @@ test('Empuja la pelota: con temblor, muchos laberintos del nivel 10 se terminan 
     assert.equal(game.state().errors, 0, `semilla ${seed}`);
   }
 });
+test('Empuja la pelota: el nivel 1 deja al menos la misma holgura que el 10', () => {
+  const effort = (grade) => {
+    const { exercise, settings } = LEVELS.find((l) => l.exercise.id === 7 && l.grade === grade), sum = { time: 0, path: 0 };
+    for (let seed = 1; seed <= 20; seed++) {
+      const game = exercise.create(settings, seeded(seed)), p = player(game, { speed: 60, shake: cameraShake(seeded(seed)) });
+      assert.ok(p.until('finished', 300000));
+      sum.time += game.state().elapsedMs / settings.targetMs / 20;
+      sum.path += game.state().pathMm / game.state().idealMm / 20;
+    }
+    return sum;
+  };
+  const easy = effort(1), hard = effort(10);
+  assert.ok(easy.time <= hard.time + 0.02, `tiempo ${easy.time} contra ${hard.time}`);
+  assert.ok(easy.path <= 1.1, `recorrido ${easy.path} contra ${hard.path}`);
+});

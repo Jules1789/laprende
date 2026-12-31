@@ -8,14 +8,14 @@ const SPEED_MM_S = 90;
 const RING = { color: '#e0662b', radius: 9, band: 4 };
 const HOMES = { left: { x: 45, y: 135 }, right: { x: 155, y: 135 } };
 const MIDDLE = { left: { x: 97, y: 75 }, right: { x: 103, y: 75 } };
-const STUCK_MS = 800;
+const STUCK_MS = 800, STUCK_NEAR = 6; // atorada: sigue así de cerca de donde estaba
 const TURN_MS = 1200; // espera a que el último aro quede quieto antes de regresar
 
 /** Sustituye a la cámara: una hoja y dos pinzas que van solas al blanco. */
 export function createDemo() {
   const toPixels = invert(computeHomography(CORNERS));
   const tips = { left: { x: 60, y: 75 }, right: { x: 140, y: 75 } };
-  let lastT = null;
+  let lastT = null, from = {}, stuckMs = 0;
 
   /** Para el escaneo y la prueba: cada pinza da vueltas alrededor de su lugar. */
   function wander(t, dt) {
@@ -48,7 +48,7 @@ export function createDemo() {
       yield { ...HOMES, wait: TURN_MS };
     }
   }
-  let step = null, waited = 0, stuckMs = 0;
+  let step = null, waited = 0;
   function pass(dt) {
     step ??= { ...passes.next().value };
     waited += dt * 1000;
@@ -70,9 +70,10 @@ export function createDemo() {
     else if (wandering) wander(t, dt);
     else if (playing) {
       for (const hand in goals) approach(tips[hand], goals[hand], dt);
-      // Si una llegó y no avanza, la otra le estorba: se aparta.
-      const there = Object.keys(goals).filter((h) => Math.hypot(goals[h].x - tips[h].x, goals[h].y - tips[h].y) < 1);
-      stuckMs = there.length ? stuckMs + dt * 1000 : 0;
+      // Si las que trabajan no avanzan, la otra les estorba o les tapa la punta: se aparta.
+      const moved = Object.keys(goals).filter((h) => !from[h] || Math.hypot(from[h].x - tips[h].x, from[h].y - tips[h].y) > STUCK_NEAR);
+      for (const h of moved) from[h] = { ...tips[h] };
+      stuckMs = moved.length ? 0 : stuckMs + dt * 1000;
       if (stuckMs > STUCK_MS) for (const hand in HOMES) if (!goals[hand]) approach(tips[hand], HOMES[hand], dt);
     }
   }

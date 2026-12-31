@@ -111,7 +111,7 @@ export const EXERCISES = [
     text: 'Empuja la pelota con la punta de cualquiera de las dos pinzas hasta la meta. Para dar vuelta, empújala desde otro lado. Si cae en un hoyo, regresa.',
     settings(grade) {
       const mazes = grade < 4 ? 2 : grade < 8 ? 3 : 4, steps = ramp(5, 9, grade), turns = ramp(2, 6, grade);
-      return { mazes, steps, turns, holes: ramp(1, 5, grade), half: ramp(12, 9, grade, 0.25), targetMs: mazes * (3000 + 2000 * steps + 2000 * turns) };
+      return { mazes, steps, turns, holes: ramp(1, 5, grade), half: ramp(12, 9, grade, 0.25), targetMs: mazes * (8000 + 2000 * steps + 2000 * turns) };
     },
     detail: (s) => `${s.mazes} laberintos, cada uno con ${s.turns} vueltas y ${s.holes === 1 ? 'un hoyo' : `${s.holes} hoyos`}.`,
     create: (s, random) => createLevel7(makeMazes(random, s), s),
@@ -138,7 +138,7 @@ export const EXERCISES = [
   },
   {
     id: 10, title: 'Despega', unit: 'campos',
-    text: 'Retira el tejido pasando la punta despacio. Cada zona lleva la letra de su pinza. No toques el vaso: si sangra, sostén la punta encima hasta que pare.',
+    text: 'Retira el tejido pasando la punta despacio. Cada zona lleva la letra de su pinza; puedes usar las dos a la vez. No toques el vaso: si sangra, sostén la punta encima hasta que pare.',
     settings(grade) {
       const fields = grade < 4 ? 2 : grade < 8 ? 3 : 4, depth = ramp(22, 34, grade);
       return { fields, depth, bend: ramp(10, 26, grade), gap: ramp(9, 5, grade, 0.5), branches: ramp(0, 3, grade), targetMs: fields * (6000 + 500 * depth) };

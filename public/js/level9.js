@@ -6,6 +6,7 @@ import { createRoute } from './route.js';
 const GRAB = 10, LEAVE = 2;     // para tomar la orilla; margen para no marcar un temblor
 const TAKE_MS = 400, OPEN_MS = 300, FAULT_MS = 200, LOST_MS = 200, HOLD_MS = 300;
 const DRIFT_MS = 6000;          // lo que tarda la zona en ir y volver
+const SIDEWAYS = 0.6;           // coseno: con menos que esto, no jaló ni aflojó, se fue de lado
 const TARGET = 8;
 const NAMES = { left: 'izquierda', right: 'derecha' };
 
@@ -66,7 +67,7 @@ export function createLevel9(flaps, { zone = 16, drift = 0 } = {}) {
       seen += needed.filter((h) => hands[h]).length;
       grip = hands[holder] ?? null;
       if (!grip) return []; // sin verla no se castiga ni se avanza
-      const blind = t - lastGrip > LOST_MS, off = distance(grip, zoneAt()), pulled = distance(grip, edge), full = distance(pull, edge);
+      const blind = t - lastGrip > LOST_MS, at = zoneAt(), off = distance(grip, at), pulled = distance(grip, edge), full = distance(pull, edge);
       lastGrip = t;
       if (phase === 'edge') {
         if (!take.update(pulled <= GRAB, step)) return [];
@@ -76,7 +77,7 @@ export function createLevel9(flaps, { zone = 16, drift = 0 } = {}) {
       }
       if (blind && off > zone) { cover(); return []; } // no se vio qué pasó: se retoma, sin error
       if (phase === 'pull') {
-        if (torn.update(pulled > full + zone + LEAVE, step)) return tear();
+        if (torn.update(pulled > full + zone + LEAVE && off > zone + LEAVE, step)) return tear(); // la zona se mueve: dentro de ella nunca
         if (!settle.update(off <= zone, step)) return [];
         phase = 'open';
         route.hit({ ...zoneAt(), hand: holder }, 0);
@@ -84,7 +85,11 @@ export function createLevel9(flaps, { zone = 16, drift = 0 } = {}) {
         return [{ type: 'open', sound: 'go' }];
       }
       if (slipped.update(off > zone + LEAVE, step)) {
-        return pulled > full ? tear() : fail('loose', 'Se aflojó y se volvió a cubrir. Toma otra vez la orilla.');
+        // Hacia dónde se salió: de más, de menos o de lado.
+        const along = ((grip.x - at.x) * (at.x - edge.x) + (grip.y - at.y) * (at.y - edge.y)) / (distance(at, edge) * off);
+        if (along > SIDEWAYS) return tear();
+        if (along < -SIDEWAYS) return fail('loose', 'Se aflojó y se volvió a cubrir. Toma otra vez la orilla.');
+        return fail('strayed', `Te saliste de la zona${drift ? ', que se mueve' : ''}. Toma otra vez la orilla.`);
       }
       if (!hit.update(hands[worker], all[index], t)) return [];
       hit.reset();
@@ -121,7 +126,7 @@ export function createLevel9(flaps, { zone = 16, drift = 0 } = {}) {
       if (finished()) return;
       const { holder, edge, pull } = round(), target = zoneAt(), at = phase === 'edge' || !grip ? edge : grip;
       const open = Math.min(1, distance(at, edge) / distance(pull, edge));
-      const over = phase !== 'edge' && distance(at, edge) > distance(pull, edge) + zone;
+      const over = phase !== 'edge' && distance(at, edge) > distance(pull, edge) + zone && distance(at, target) > zone;
       const x = (left) => (holder === 'left' ? left : 200 - left);
       const near = x(between(90, 64, open)), far = x(between(180, 97, open));
       if (phase === 'open') pen.target(all[index], hit.progress());

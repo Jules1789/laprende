@@ -6,6 +6,7 @@ import { CELL, VESSEL_HALF, distanceTo } from './tissue.js';
 const BRUSH = 7, PEEL_MS = 200;        // lo que abarca la punta y lo que debe quedarse
 const ENOUGH = 0.95;
 const FAULT_MS = 200, STOP_MS = 500, STOP_RADIUS = 8, LOST_MS = 200, RUB_MS = 1500;
+const CLEAR = 3, CLEAR_MS = 200;       // para dar por retirada la punta: separarse un poco y sostenerlo
 const CLEARANCE = 6;                   // la demostración pasa así de lejos del vaso
 const HANDS = ['left', 'right'];
 const TISSUE = 'rgb(240 214 140 / .8)', VESSEL = '#b3372f';
@@ -15,12 +16,12 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Despega: retirar el tejido despacio, sin entrar al vaso. */
 export function createLevel10(fields) {
   const clock = createClock(), trail = createTrail(), stop = createLinger(STOP_MS);
-  // `inside`: ya estaba en el vaso cuando empezó a contar; hasta que salga no se le marca otro error.
-  const hand = () => ({ at: null, lastSeen: -Infinity, inside: true, enter: createLinger(FAULT_MS), rubbing: 0 });
+  // `inside`: ya estaba en el vaso cuando empezó a contar; hasta que se retire no se le marca otro error.
+  const hand = () => ({ at: null, lastSeen: -Infinity, inside: true, enter: createLinger(FAULT_MS), leave: createLinger(CLEAR_MS), rubbing: 0 });
   const tips = { left: hand(), right: hand() };
   let index = 0, work = [], left = 0, bleed = null, errors = 0, idealMm = 0, frames = 0, seen = 0, ways = null;
   const finished = () => index >= fields.length;
-  const forgive = () => { for (const h of HANDS) { tips[h].inside = true; tips[h].enter.reset(); tips[h].rubbing = 0; } };
+  const forgive = () => { for (const h of HANDS) { tips[h].inside = true; tips[h].enter.reset(); tips[h].leave.reset(); tips[h].rubbing = 0; } };
   const pending = (i) => work[i] < PEEL_MS;
   const cleared = () => (finished() ? 1 : 1 - left / work.length);
   function open() {
@@ -96,7 +97,7 @@ export function createLevel10(fields) {
       for (const h of HANDS) {
         const tip = tips[h];
         if (!hands[h]) continue;
-        if (t - tip.lastSeen > LOST_MS) { tip.inside = true; tip.enter.reset(); } // no se vio cómo llegó ahí
+        if (t - tip.lastSeen > LOST_MS) { tip.inside = true; tip.enter.reset(); tip.leave.reset(); } // no se vio cómo llegó ahí
         tip.at = hands[h];
         tip.lastSeen = t;
       }
@@ -111,9 +112,9 @@ export function createLevel10(fields) {
       const { vessels, cells } = fields[index];
       for (const h of HANDS) {
         if (!hands[h]) continue;
-        const tip = tips[h], within = vessels.some((v) => distanceTo(tip.at, v) < VESSEL_HALF);
-        if (!within) tip.inside = false;
-        if (tip.enter.update(within && !tip.inside, step)) {
+        const tip = tips[h], away = Math.min(...vessels.map((v) => distanceTo(tip.at, v))) - VESSEL_HALF;
+        if (tip.leave.update(away >= CLEAR, step)) tip.inside = false; // el temblor no cuenta como salir
+        if (tip.enter.update(away < 0 && !tip.inside, step)) {
           errors++;
           bleed = { x: tip.at.x, y: tip.at.y, hand: h };
           trail.fault(tip.at);

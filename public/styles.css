@@ -227,6 +227,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 }
 /* Teléfono acostado, a veces con la barra del sistema encima: todo el resultado debe caber sin deslizar. */
 @media (max-height: 420px) and (min-width: 640px) {
+  #panel.result { grid-template-columns: minmax(0, 46%) 1fr; } /* si faltan píxeles, ceden al mapa y no a los botones */
   #panel.result #panel-body { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   #panel.scored #panel-title { font-size: 2.75rem; }
   #panel.scored .stars svg { width: 30px; }
