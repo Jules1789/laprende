@@ -28,7 +28,7 @@ const corridors = ({ path, holes }) => [
 ];
 function idealOf({ path }) {
   const turns = path.slice(2).filter((p, i) => p.x !== path[i].x && p.y !== path[i].y).length;
-  return 40 + 35 * (path.length - 1) + 25 * turns; // acercarse, avanzar y rodearla en cada vuelta
+  return 80 + 35 * (path.length - 1) + 25 * turns; // acercarse, avanzar y rodearla en cada vuelta
 }
 
 /** Empuja la pelota: dos puntas la llevan por el laberinto sin que caiga en un hoyo. */

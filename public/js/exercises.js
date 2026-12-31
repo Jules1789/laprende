@@ -5,6 +5,7 @@ import { createLevel4, makeRounds, LEVEL4_TARGET_MS, SPOT_RADIUS } from './level
 import { createLevel5, makePairs } from './level5.js';
 import { createLevel6, travelMs } from './level6.js';
 import { createLevel7 } from './level7.js';
+import { createLevel8, makeTrips } from './level8.js';
 import { makeMazes } from './mazes.js';
 import { makeLane, makeLanes, LANES } from './lanes.js';
 import { EVERY_GRADE, ramp } from './grades.js';
@@ -111,6 +112,16 @@ export const EXERCISES = [
     },
     detail: (s) => `${s.mazes} laberintos, cada uno con ${s.turns} vueltas y ${s.holes === 1 ? 'un hoyo' : `${s.holes} hoyos`}.`,
     create: (s, random) => createLevel7(makeMazes(random, s), s),
+  },
+  {
+    id: 8, title: 'La camilla', unit: 'viajes',
+    text: 'Pon cada punta en un extremo de la barra y espera a que se tome. Llévala nivelada hasta la silueta, sin juntar ni separar las puntas.',
+    settings(grade) {
+      const trips = ramp(4, 8, grade);
+      return { trips, tilt: ramp(20, 10, grade), slack: ramp(14, 8, grade, 0.5), varied: grade >= 6, targetMs: trips * 8000 };
+    },
+    detail: (s) => `${s.trips} viajes. La carga aguanta hasta ${s.tilt}° de inclinación.${s.varied ? ' La barra cambia de largo.' : ''}`,
+    create: (s, random) => createLevel8(makeTrips(random, s), s),
   },
   {
     id: 2, title: 'Transferencia', unit: 'pases',

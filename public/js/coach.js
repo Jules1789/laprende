@@ -40,6 +40,11 @@ const TIPS = {
     economy: 'Tus pinzas recorrieron de más. Rodea la pelota de cerca y usa la pinza que ya esté de ese lado.',
     pauses: 'Te detuviste a medio laberinto. Decide de qué lado empujar mientras te acercas.',
   },
+  8: {
+    errors: 'Se te cayó la carga o se soltó la barra. Mueve las dos manos a la misma velocidad.',
+    economy: 'Tus pinzas recorrieron de más. Lleva la barra directo a la silueta.',
+    pauses: 'Te detuviste a medio viaje. Mira la silueta, no las puntas, y avanza parejo.',
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */
