@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXERCISES, LEVELS } from '../public/js/exercises.js';
+import { EXERCISES, GROUPS, LEVELS } from '../public/js/exercises.js';
 import { GRADES } from '../public/js/grades.js';
 import { makeTargets, createLevel1 } from '../public/js/level1.js';
 import { SHAPE_NAMES, makeLane } from '../public/js/lanes.js';
@@ -8,6 +8,7 @@ import { createMotion } from '../public/js/motion.js';
 import { createRoute, detourExcess } from '../public/js/route.js';
 import { score, PRECISION_WEIGHTS } from '../public/js/scoring.js';
 import { seeded } from '../public/js/minigames.js';
+import { laneMap, mapSvg } from '../public/js/map.js';
 import { player, cameraShake } from './play.js';
 
 const of = (id) => LEVELS.filter((l) => l.exercise.id === id);
@@ -17,6 +18,27 @@ test('cada nivel tiene nombre y clave propios', () => {
   assert.equal(new Set(LEVELS.map((l) => l.key)).size, EXERCISES.length * GRADES);
   assert.equal(new Set(LEVELS.map((l) => l.name)).size, EXERCISES.length * GRADES);
   for (const l of LEVELS) assert.doesNotMatch(l.text, /NaN|undefined|\.\d{3}/, l.text);
+});
+test('los ejercicios van en dos grupos y en el orden acordado', () => {
+  assert.deepEqual(GROUPS.map((g) => [g.name, g.exercises.map((e) => e.title)]), [
+    ['Sin material', ['Conoce tus pinzas', 'Sigue el camino', 'Sostén y trabaja', 'Dos a la vez', 'No lo pierdas',
+      'Empuja la pelota', 'La camilla', 'Aparta y trabaja', 'Despega']],
+    ['Con material', ['Transferencia']],
+  ]);
+  assert.deepEqual(GROUPS.flatMap((g) => g.exercises), EXERCISES);
+  assert.equal(LEVELS.length, 100);
+});
+test('terminar antes de empezar o a medias deja un mapa legible', () => {
+  for (const { exercise, settings, name } of LEVELS.filter((l) => l.exercise.id >= 7)) {
+    const game = exercise.create(settings, seeded(3)), p = player(game);
+    for (const ms of [0, 4000]) {
+      p.run(ms);
+      const s = game.state();
+      const svg = s.lanes ? laneMap(s) : mapSvg({ targets: s.targets, done: s.done, lines: s.lines, detour: null });
+      assert.doesNotMatch(svg, /NaN|undefined/, name);
+      assert.equal(s.finished, false, name);
+    }
+  }
 });
 test('el nivel 1 conserva la clave y la meta de antes', () => {
   assert.deepEqual([1, 2, 3, 4].map((id) => of(id)[0].key), ['nivel1', 'nivel2', 'nivel3', 'nivel4']);

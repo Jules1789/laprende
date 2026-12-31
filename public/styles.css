@@ -53,9 +53,8 @@ button:disabled { opacity: .6; cursor: default; }
 .home-body ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
 .home-body li::marker { color: var(--soft); font-weight: 700; }
 .note { color: var(--soft); font-size: .875rem; text-wrap: pretty; }
-#records { list-style: none; counter-reset: nivel; margin: 0; padding: 0; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
-#records li { display: flex; justify-content: space-between; gap: 12px; counter-increment: nivel; }
-#records li > span:first-child::before { content: counter(nivel) '. '; font-weight: 700; }
+#records { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+#records li { display: flex; justify-content: space-between; gap: 12px; }
 #records .best { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 

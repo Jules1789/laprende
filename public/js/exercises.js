@@ -147,7 +147,7 @@ export const EXERCISES = [
     create: (s, random) => createLevel10(makeFields(random, s)),
   },
   {
-    id: 2, title: 'Transferencia', unit: 'pases',
+    id: 2, title: 'Transferencia', unit: 'pases', material: true,
     text: 'Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. Toma cada aro con la izquierda, pásalo en el aire a la derecha y déjalo en un círculo de su lado. Al terminar los seis, regrésalos.',
     settings(grade) {
       const trips = grade < 6 ? 1 : 2, radius = ramp(CIRCLE_RADIUS, 11, grade, 0.5), paceMs = ramp(LEVEL2_TARGET_MS / 12, 5000, grade, 250);
@@ -155,6 +155,12 @@ export const EXERCISES = [
     },
     detail: (s) => `${12 * s.trips} pases${s.trips > 1 ? ', dos vueltas completas' : ''}. Círculos ${smaller(s.radius, CIRCLE_RADIUS)}.`,
   },
+];
+
+/** Como se ofrecen en el menú; juntos siguen el orden de EXERCISES. */
+export const GROUPS = [
+  { name: 'Sin material', text: 'Solo necesitas la caja, la hoja y tus pinzas.', exercises: EXERCISES.filter((e) => !e.material) },
+  { name: 'Con material', text: 'Necesitas seis aros o ligas gruesas de color.', exercises: EXERCISES.filter((e) => e.material) },
 ];
 
 /** Todos los niveles, en el orden en que se proponen. */
