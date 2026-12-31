@@ -72,3 +72,11 @@ test('no mezcla versiones: si la página salió de lo guardado, lo demás tambi�
   online = true;
   assert.equal((await sw.get('js/app.js')).body, 'guardado js/app.js');
 });
+
+test('la consulta de versión va directo a internet, no a lo guardado', () => {
+  const listeners = {};
+  vm.runInNewContext(read('sw.js'), { self: { location: new URL('https://x.test/app/sw.js'), addEventListener: (n, f) => { listeners[n] = f; } }, URL });
+  let answered = false;
+  listeners.fetch({ request: { url: 'https://x.test/app/js/version.js?1', mode: 'cors', method: 'GET', cache: 'no-store' }, respondWith: () => { answered = true; }, waitUntil: () => {} });
+  assert.equal(answered, false);
+});

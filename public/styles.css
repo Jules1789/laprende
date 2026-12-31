@@ -62,6 +62,10 @@ button:disabled { opacity: .6; cursor: default; }
 .pair { display: flex; gap: 8px; }
 .pair > * { flex: 1; padding: 0 10px; white-space: nowrap; }
 
+.version { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.version button { flex: none; padding: 0 12px; }
+#update-note { display: block; color: var(--ink); font-weight: 600; }
+
 /* ---------- Mi avance ---------- */
 #progress {
   max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;

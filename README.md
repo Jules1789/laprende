@@ -26,7 +26,7 @@ La calidad vale 80 % y la velocidad 20 %. Las tres estrellas son solo para el 10
 
 ## Instalarla en el teléfono
 
-Toca **Instalar** en el inicio. Queda con su ícono, abre a pantalla completa y funciona sin internet. No pasa por ninguna tienda y se actualiza sola al abrirla con internet. También puede encender el flash, si el teléfono y el navegador lo permiten.
+Toca **Instalar** en el inicio. Queda con su ícono, abre a pantalla completa y funciona sin internet. No pasa por ninguna tienda. Al abrirla con internet usa la versión más reciente; si se quedó abierta, avisa cuando hay una nueva y se cambia con **Actualizar ahora**. También puedes tocar **Buscar actualización** en el inicio. Los récords se conservan. También puede encender el flash, si el teléfono y el navegador lo permiten.
 
 ## Privacidad
 
