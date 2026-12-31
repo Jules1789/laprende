@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Escribir la versión que la app consulta para actualizarse
+        run: echo "export const VERSION = '$(git log -1 --format=%cI)';" > public/js/version.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

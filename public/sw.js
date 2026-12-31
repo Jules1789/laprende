@@ -50,6 +50,8 @@ const FILES = [
   'js/sound.js',
   'js/tracking.js',
   'js/transfer.js',
+  'js/update.js',
+  'js/version.js',
   'marca/icono-180.png',
   'marca/icono-192.png',
   'marca/icono-512-circular.png',
@@ -70,6 +72,7 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.cache === 'no-store') return; // buscar o bajar una actualización: siempre de internet
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   const saving = answer(request);
   event.respondWith(saving.then(({ response }) => response));

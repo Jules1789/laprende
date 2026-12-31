@@ -24,6 +24,8 @@ import { createSound } from './sound.js';
 import { startCamera, stopCamera, setTorch, cameraErrorMessage } from './camera.js';
 import { createFullscreen } from './fullscreen.js';
 import { setupInstall } from './install.js';
+import { setupUpdate, versionLabel } from './update.js';
+import { VERSION } from './version.js';
 import { createDemo } from './demo.js';
 
 const ANALYSIS_WIDTH = 320;
@@ -1226,8 +1228,9 @@ $('torch').addEventListener('click', torchButton);
 $('full').addEventListener('click', fullscreen.enter);
 document.addEventListener('fullscreenchange', renderFullscreen);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) interrupt();
-  else if (running) {
+  if (document.hidden) return interrupt();
+  if (!$('home').hidden) updater.check();
+  if (running) {
     keepAwake();
     if (torch) relightTorch();
   }
@@ -1239,6 +1242,12 @@ $('torch').hidden = Boolean(demo);
 renderTorch();
 renderFullscreen();
 setupInstall($('install'), $('install-help'));
+$('version').textContent = versionLabel(VERSION);
+const updater = setupUpdate($('update'), $('update-note'), {
+  current: VERSION, atHome: () => !$('home').hidden, reload: () => location.reload(),
+  fetch: (...args) => fetch(...args), caches: window.caches, memory: storage,
+});
+updater.check();
 if (demo) {
   $('start').textContent = 'Iniciar demostración';
   $('demo-link').textContent = 'Usar la cámara';
