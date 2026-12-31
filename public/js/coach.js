@@ -45,6 +45,12 @@ const TIPS = {
     economy: 'Tus pinzas recorrieron de más. Lleva la barra directo a la silueta.',
     pauses: 'Te detuviste a medio viaje. Mira la silueta, no las puntas, y avanza parejo.',
   },
+  9: {
+    errors: 'Perdiste la tensión del tejido. Fija primero la pinza que aparta y luego mueve la otra.',
+    economy: 'Tus pinzas recorrieron de más. Jala en línea recta y ve directo a cada blanco.',
+    pauses: 'Te detuviste entre blancos. Ubica el siguiente sin descuidar la tensión.',
+    detour: ({ hand, number }) => `Tu pinza ${NAMES[hand]} dio un rodeo ${number ? `hacia el blanco ${number}` : 'al apartar el tejido'}. La próxima vez, ve directo.`,
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */

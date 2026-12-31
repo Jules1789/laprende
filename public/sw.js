@@ -35,6 +35,7 @@ const FILES = [
   'js/level6.js',
   'js/level7.js',
   'js/level8.js',
+  'js/level9.js',
   'js/linger.js',
   'js/map.js',
   'js/mazes.js',

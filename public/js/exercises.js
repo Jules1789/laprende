@@ -6,6 +6,7 @@ import { createLevel5, makePairs } from './level5.js';
 import { createLevel6, travelMs } from './level6.js';
 import { createLevel7 } from './level7.js';
 import { createLevel8, makeTrips } from './level8.js';
+import { createLevel9, makeFlaps } from './level9.js';
 import { makeMazes } from './mazes.js';
 import { makeLane, makeLanes, LANES } from './lanes.js';
 import { EVERY_GRADE, ramp } from './grades.js';
@@ -122,6 +123,16 @@ export const EXERCISES = [
     },
     detail: (s) => `${s.trips} viajes. La carga aguanta hasta ${s.tilt}° de inclinación.${s.varied ? ' La barra cambia de largo.' : ''}`,
     create: (s, random) => createLevel8(makeTrips(random, s), s),
+  },
+  {
+    id: 9, title: 'Aparta y trabaja', unit: 'blancos',
+    text: 'Con una pinza toma la orilla del tejido y jálala hasta la zona marcada. Sin soltar la tensión, toca con la otra lo que quedó descubierto. Después cambian de papel.',
+    settings(grade) {
+      const rounds = ramp(4, 6, grade), each = ramp(3, 5, grade);
+      return { rounds, each, zone: ramp(16, 10, grade, 0.5), drift: grade < 5 ? 0 : grade, targetMs: rounds * (4000 + 2500 * each) };
+    },
+    detail: (s) => `${s.rounds * s.each} blancos, de ${s.each} en ${s.each}.${s.zone < 16 ? ` Zona ${Math.round(100 * (1 - s.zone / 16))} % más chica${s.drift ? ', y se mueve despacio' : ''}.` : ''}`,
+    create: (s, random) => createLevel9(makeFlaps(random, s), s),
   },
   {
     id: 2, title: 'Transferencia', unit: 'pases',

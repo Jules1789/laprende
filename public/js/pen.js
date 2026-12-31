@@ -35,6 +35,14 @@ export function createPen(ctx) {
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
       if (stroke) { ctx.lineWidth = width; ctx.strokeStyle = stroke; ctx.stroke(); }
     },
+    /** Polígono en unidades de la hoja; el borde, en píxeles. */
+    area(points, { fill, stroke = null, width = 4 }) {
+      trace(points);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) { ctx.lineWidth = width; ctx.strokeStyle = stroke; ctx.stroke(); }
+    },
     /** `width` en unidades de la hoja. */
     line(points, { width, color }) {
       trace(points);
