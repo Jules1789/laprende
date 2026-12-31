@@ -237,6 +237,12 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   #panel.result #panel-actions { padding-top: 8px; margin-top: auto; gap: 6px; flex-wrap: nowrap; }
   #panel.result #panel-actions button { padding: 0 6px; font-size: .9375rem; white-space: nowrap; }
 }
+@media (max-height: 310px) and (min-width: 640px) {
+  #panel.scored #panel-title { font-size: 2.25rem; }
+  #panel.result #panel-text { font-size: 1rem; margin-top: 2px; }
+  #panel.result #panel-rows { margin-top: 6px; }
+  #panel.result #panel-rows dt, #panel.result #panel-rows dd { padding: 0; }
+}
 
 /* Al terminar: caen las estrellas, se traza el recorrido y se encierra el rodeo. */
 @media (prefers-reduced-motion: no-preference) {
