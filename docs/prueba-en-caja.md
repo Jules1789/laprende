@@ -32,6 +32,13 @@ Objetivo: saber si el teléfono sigue bien tus pinzas y los aros de Transferenci
 3. Juega los minijuegos y, si hay alguien más, un torneo.
 4. Anota si algún nivel resultó demasiado fácil, imposible o difícil de ver.
 
+En los cuatro más nuevos, juega primero el nivel 1 y fíjate en esto:
+
+- **Empuja la pelota:** ¿se mueve hacia donde la empujas? ¿Puedes darle la vuelta sin salirte de la hoja?
+- **La camilla:** ¿la barra se queda en las puntas? ¿Se cae sin que la inclines?
+- **Aparta y trabaja:** ¿se vuelve a cubrir aunque no hayas aflojado?
+- **Despega:** ¿avanza al pasar la punta despacio? ¿Sangra sin que toques el vaso?
+
 ## Transferencia, con aros reales
 
 1. Elige Transferencia, nivel 1, y toca **Acomodar los aros**.

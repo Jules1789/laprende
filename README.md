@@ -13,12 +13,22 @@ Práctica de laparoscopía en realidad aumentada con un teléfono, tu propia caj
 1. Elige el tamaño de la hoja según tu caja (de 10 a 20 cm entre cruces), imprímela, recórtala y ponla en el piso.
 2. Fija el teléfono en horizontal sobre la caja, con las cuatro cruces a la vista y luz pareja. Puedes encender el flash desde la app.
 3. Marca las cruces y escanea tus pinzas: primero la caja vacía, luego cada pinza. Sirven de cualquier marca, sin cintas.
-4. Haz la prueba de seguimiento y elige un ejercicio. Son seis, con 10 niveles cada vez más difíciles:
+4. Haz la prueba de seguimiento y elige un ejercicio. Son diez, con 10 niveles cada vez más difíciles.
+
+   Sin material:
+
    - **Conoce tus pinzas:** lleva cada pinza al blanco que le toca.
    - **Sigue el camino:** recorre los caminos con la punta, sin salirte.
    - **Sostén y trabaja:** una pinza sostiene mientras la otra toca los blancos.
    - **Dos a la vez:** pon las dos puntas en su círculo al mismo tiempo.
    - **No lo pierdas:** sigue con la punta un círculo que se mueve.
+   - **Empuja la pelota:** llévala con la punta por un laberinto, sin que caiga en un hoyo.
+   - **La camilla:** lleva una barra entre las dos pinzas, nivelada, hasta su silueta.
+   - **Aparta y trabaja:** una pinza jala el tejido y la otra toca lo que quedó descubierto. Luego cambian.
+   - **Despega:** retira el tejido despacio, sin tocar el vaso.
+
+   Con material:
+
    - **Transferencia:** pasa seis aros de una pinza a la otra, y de regreso. Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. La app dibuja los círculos sobre la imagen, así que sirve la misma hoja.
 5. En **Minijuegos** hay Burbujas, Control de daños y Memoria, con 10 niveles cada uno, y un torneo por turnos de 2 a 4 jugadores.
 
