@@ -53,9 +53,8 @@ button:disabled { opacity: .6; cursor: default; }
 .home-body ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
 .home-body li::marker { color: var(--soft); font-weight: 700; }
 .note { color: var(--soft); font-size: .875rem; text-wrap: pretty; }
-#records { list-style: none; counter-reset: nivel; margin: 0; padding: 0; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
-#records li { display: flex; justify-content: space-between; gap: 12px; counter-increment: nivel; }
-#records li > span:first-child::before { content: counter(nivel) '. '; font-weight: 700; }
+#records { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+#records li { display: flex; justify-content: space-between; gap: 12px; }
 #records .best { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 @media (min-width: 640px) { #home { grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; } }
 
@@ -194,6 +193,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 .legend .left, .dot.left, .route.left { --hand: var(--left); }
 .legend .right, .dot.right, .route.right { --hand: var(--right); }
 .lane { fill: none; stroke: #dfe2ec; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.lane.vessel { stroke: #d99c96; stroke-width: 8; }
 .slip { fill: none; stroke: var(--mark); stroke-width: 2.4; }
 .podium { max-height: 100%; }
 .podium rect { fill: var(--line); }
@@ -227,6 +227,7 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
 }
 /* Teléfono acostado, a veces con la barra del sistema encima: todo el resultado debe caber sin deslizar. */
 @media (max-height: 420px) and (min-width: 640px) {
+  #panel.result { grid-template-columns: minmax(0, 46%) 1fr; } /* si faltan píxeles, ceden al mapa y no a los botones */
   #panel.result #panel-body { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   #panel.scored #panel-title { font-size: 2.75rem; }
   #panel.scored .stars svg { width: 30px; }
@@ -235,6 +236,12 @@ summary { min-height: 44px; display: flex; align-items: center; color: var(--mar
   #panel.result #panel-rows dt, #panel.result #panel-rows dd { padding: 1.5px 0; }
   #panel.result #panel-actions { padding-top: 8px; margin-top: auto; gap: 6px; flex-wrap: nowrap; }
   #panel.result #panel-actions button { padding: 0 6px; font-size: .9375rem; white-space: nowrap; }
+}
+@media (max-height: 310px) and (min-width: 640px) {
+  #panel.scored #panel-title { font-size: 2.25rem; }
+  #panel.result #panel-text { font-size: 1rem; margin-top: 2px; }
+  #panel.result #panel-rows { margin-top: 6px; }
+  #panel.result #panel-rows dt, #panel.result #panel-rows dd { padding: 0; }
 }
 
 /* Al terminar: caen las estrellas, se traza el recorrido y se encierra el rodeo. */

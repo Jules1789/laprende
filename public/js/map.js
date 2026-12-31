@@ -37,13 +37,13 @@ export function mapSvg({ targets, done, lines, detour }) {
   const dots = targets.map((t, i) => `<g class="dot ${t.hand}${i < done ? '' : ' pending'}">`
     + `<circle cx="${n(t.x)}" cy="${n(t.y)}" r="6.5"/><text x="${n(t.x)}" y="${n(t.y) + 2.7}">${t.number ?? i + 1}</text></g>`);
   const { direct, mark } = detourMarks(detour);
-  const label = `Recorrido de las dos pinzas sobre la hoja${detour ? `, con el rodeo hacia el blanco ${detour.number} encerrado` : ''}`;
+  const label = `Recorrido de las dos pinzas sobre la hoja${detour ? `, con el rodeo${detour.number ? ` hacia el blanco ${detour.number}` : ''} encerrado` : ''}`;
   return svg(label, `${direct}${routes.join('')}${dots.join('')}${mark}`);
 }
 
-/** Los caminos, por dónde pasó cada punta y dónde se salió. */
+/** Los caminos (o los vasos), por dónde pasó cada punta y dónde se salió. */
 export function laneMap({ lanes, traces, slips }) {
-  const roads = lanes.map((l) => `<path class="lane" d="${path(l.points)}"/>`).join('');
+  const roads = lanes.map((l) => `<path class="lane${l.vessel ? ' vessel' : ''}" d="${path(l.points)}"/>`).join('');
   const routes = ['left', 'right'].map((hand, i) => {
     const all = traces.filter((r) => r.hand === hand && r.points.length > 1);
     return all.length ? `<path class="route ${i ? 'right' : 'left'}" pathLength="1" d="${all.map((r) => path(r.points)).join('')}"/>` : '';

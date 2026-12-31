@@ -4,6 +4,12 @@ import { createLevel3, LEVEL3_TARGET_MS, LANE_HALF } from './level3.js';
 import { createLevel4, makeRounds, LEVEL4_TARGET_MS, SPOT_RADIUS } from './level4.js';
 import { createLevel5, makePairs } from './level5.js';
 import { createLevel6, travelMs } from './level6.js';
+import { createLevel7 } from './level7.js';
+import { createLevel8, makeTrips } from './level8.js';
+import { createLevel9, makeFlaps } from './level9.js';
+import { createLevel10 } from './level10.js';
+import { makeFields } from './tissue.js';
+import { makeMazes } from './mazes.js';
 import { makeLane, makeLanes, LANES } from './lanes.js';
 import { EVERY_GRADE, ramp } from './grades.js';
 
@@ -44,7 +50,7 @@ const makeRides = (names) => names.map((name, i) => {
 });
 
 /**
- * Los seis ejercicios. `settings(grade)` da las medidas de un nivel; el nivel 1 conserva
+ * Los ejercicios. `settings(grade)` da las medidas de un nivel; el nivel 1 conserva
  * las de los primeros cuatro niveles, para que su récord siga valiendo.
  * `id` es el número con que se guardó siempre: no cambia aunque cambie el orden.
  */
@@ -101,7 +107,47 @@ export const EXERCISES = [
     create: (s) => createLevel6(makeRides(s.names), s),
   },
   {
-    id: 2, title: 'Transferencia', unit: 'pases',
+    id: 7, title: 'Empuja la pelota', unit: 'laberintos',
+    text: 'Empuja la pelota con la punta de cualquiera de las dos pinzas hasta la meta. Para dar vuelta, empújala desde otro lado. Si cae en un hoyo, regresa.',
+    settings(grade) {
+      const mazes = grade < 4 ? 2 : grade < 8 ? 3 : 4, steps = ramp(5, 9, grade), turns = ramp(2, 6, grade);
+      return { mazes, steps, turns, holes: ramp(1, 5, grade), half: ramp(12, 9, grade, 0.25), targetMs: mazes * (8000 + 2000 * steps + 2000 * turns) };
+    },
+    detail: (s) => `${s.mazes} laberintos, cada uno con ${s.turns} vueltas y ${s.holes === 1 ? 'un hoyo' : `${s.holes} hoyos`}.`,
+    create: (s, random) => createLevel7(makeMazes(random, s), s),
+  },
+  {
+    id: 8, title: 'La camilla', unit: 'viajes',
+    text: 'Pon cada punta en un extremo de la barra y espera a que se tome. Llévala nivelada hasta la silueta, sin juntar ni separar las puntas.',
+    settings(grade) {
+      const trips = ramp(4, 8, grade);
+      return { trips, tilt: ramp(20, 10, grade), slack: ramp(14, 8, grade, 0.5), varied: grade >= 6, targetMs: trips * 8000 };
+    },
+    detail: (s) => `${s.trips} viajes. La carga aguanta hasta ${s.tilt}° de inclinación.${s.varied ? ' La barra cambia de largo.' : ''}`,
+    create: (s, random) => createLevel8(makeTrips(random, s), s),
+  },
+  {
+    id: 9, title: 'Aparta y trabaja', unit: 'blancos',
+    text: 'Con una pinza toma la orilla del tejido y jálala hasta la zona marcada. Sin soltar la tensión, toca con la otra lo que quedó descubierto. Después cambian de papel.',
+    settings(grade) {
+      const rounds = ramp(4, 6, grade), each = ramp(3, 5, grade);
+      return { rounds, each, zone: ramp(16, 10, grade, 0.5), drift: grade < 5 ? 0 : grade, targetMs: rounds * (4000 + 2500 * each) };
+    },
+    detail: (s) => `${s.rounds * s.each} blancos, de ${s.each} en ${s.each}.${s.zone < 16 ? ` Zona ${Math.round(100 * (1 - s.zone / 16))} % más chica${s.drift ? ', y se mueve despacio' : ''}.` : ''}`,
+    create: (s, random) => createLevel9(makeFlaps(random, s), s),
+  },
+  {
+    id: 10, title: 'Despega', unit: 'campos',
+    text: 'Retira el tejido pasando la punta despacio. Cada zona lleva la letra de su pinza; puedes usar las dos a la vez. No toques el vaso: si sangra, sostén la punta encima hasta que pare.',
+    settings(grade) {
+      const fields = grade < 4 ? 2 : grade < 8 ? 3 : 4, depth = ramp(22, 34, grade);
+      return { fields, depth, bend: ramp(10, 26, grade), gap: ramp(9, 5, grade, 0.5), branches: ramp(0, 3, grade), targetMs: fields * (6000 + 500 * depth) };
+    },
+    detail: (s) => `${s.fields} campos${s.gap < 9 ? `, con el tejido ${Math.round(100 * (1 - s.gap / 9))} % más cerca del vaso` : ''}.${s.branches ? ` El vaso tiene ${s.branches === 1 ? 'una rama' : `${s.branches} ramas`}.` : ''}`,
+    create: (s, random) => createLevel10(makeFields(random, s)),
+  },
+  {
+    id: 2, title: 'Transferencia', unit: 'pases', material: true,
     text: 'Necesitas seis aros o ligas gruesas de 1 a 2 cm, todos rojos o todos naranjas. Toma cada aro con la izquierda, pásalo en el aire a la derecha y déjalo en un círculo de su lado. Al terminar los seis, regrésalos.',
     settings(grade) {
       const trips = grade < 6 ? 1 : 2, radius = ramp(CIRCLE_RADIUS, 11, grade, 0.5), paceMs = ramp(LEVEL2_TARGET_MS / 12, 5000, grade, 250);
@@ -111,7 +157,13 @@ export const EXERCISES = [
   },
 ];
 
-/** Los 60 niveles, en el orden en que se proponen. */
+/** Como se ofrecen en el menú; juntos siguen el orden de EXERCISES. */
+export const GROUPS = [
+  { name: 'Sin material', text: 'Solo necesitas la caja, la hoja y tus pinzas.', exercises: EXERCISES.filter((e) => !e.material) },
+  { name: 'Con material', text: 'Necesitas seis aros o ligas gruesas de color.', exercises: EXERCISES.filter((e) => e.material) },
+];
+
+/** Todos los niveles, en el orden en que se proponen. */
 export const LEVELS = EXERCISES.flatMap((exercise) => EVERY_GRADE.map((grade) => {
   const settings = exercise.settings(grade);
   return {

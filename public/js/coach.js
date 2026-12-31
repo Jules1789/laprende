@@ -35,6 +35,27 @@ const TIPS = {
     economy: 'La punta fue y vino dentro del círculo. Síguelo con un movimiento parejo.',
     pauses: 'Te detuviste a medio recorrido. Acompaña al círculo sin parar.',
   },
+  7: {
+    errors: 'La pelota cayó en un hoyo. Frena antes de cada vuelta y empuja con toques cortos.',
+    economy: 'Tus pinzas recorrieron de más. Rodea la pelota de cerca y usa la pinza que ya esté de ese lado.',
+    pauses: 'Te detuviste a medio laberinto. Decide de qué lado empujar mientras te acercas.',
+  },
+  8: {
+    errors: 'Se te cayó la carga o se soltó la barra. Mueve las dos manos a la misma velocidad.',
+    economy: 'Tus pinzas recorrieron de más. Lleva la barra directo a la silueta.',
+    pauses: 'Te detuviste a medio viaje. Mira la silueta, no las puntas, y avanza parejo.',
+  },
+  9: {
+    errors: 'Perdiste la tensión del tejido. Fija primero la pinza que aparta y luego mueve la otra.',
+    economy: 'Tus pinzas recorrieron de más. Jala en línea recta y ve directo a cada blanco.',
+    pauses: 'Te detuviste entre blancos. Ubica el siguiente sin descuidar la tensión.',
+    detour: ({ hand, number }) => `Tu pinza ${NAMES[hand]} dio un rodeo ${number ? `hacia el blanco ${number}` : 'al apartar el tejido'}. La próxima vez, ve directo.`,
+  },
+  10: {
+    errors: 'Tocaste el vaso. Trabaja en paralelo a él, no hacia él.',
+    economy: 'Tus pinzas recorrieron de más. Avanza en franjas y no regreses a donde ya está limpio.',
+    pauses: 'Te detuviste a medio tejido. Avanza despacio, pero sin parar.',
+  },
 };
 
 /** Una sola indicación: la que corresponde a lo más débil del intento. */

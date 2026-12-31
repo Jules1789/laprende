@@ -64,3 +64,14 @@ test('la pausa detiene el reloj', () => {
   p.run(33);
   assert.ok(game.state().elapsedMs - before < 100);
 });
+test('quedarse a un par de unidades de la meta también la alcanza', () => {
+  const game = createLevel3(), p = player(game), end = LANES[0].points.at(-1), before = LANES[0].points.at(-4);
+  const d = Math.hypot(end.x - before.x, end.y - before.y);
+  p.until('start');
+  for (let i = 0; i < 400 && game.state().index === 0; i++) {
+    const goal = game.hint().left;
+    // Nunca llega al último punto: se queda 2 unidades antes.
+    p.step({ left: goal === end ? { x: end.x - (2 * (end.x - before.x)) / d, y: end.y - (2 * (end.y - before.y)) / d } : goal });
+  }
+  assert.equal(game.state().index, 1);
+});

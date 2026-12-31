@@ -29,3 +29,7 @@ test('el récord de puntos solo sube, y cero no es récord', () => {
   assert.equal(loadPoints(s, 'x'), 5);
   assert.equal(savePoints(null, 'x', 5), false);
 });
+test('el mapa de Despega distingue el vaso de un camino', () => {
+  const svg = laneMap({ lanes: [{ points: [{ x: 1, y: 1 }, { x: 9, y: 9 }], vessel: true }], traces: [], slips: [] });
+  assert.match(svg, /class="lane vessel"/);
+});

@@ -7,6 +7,7 @@ import { createOdometer } from './odometer.js';
 export const LEVEL3_TARGET_MS = 45000;
 export const LANE_HALF = 9;
 const AHEAD = 8, BEHIND = 6; // puntos: hasta dónde puede saltar la punta entre cuadros
+const ARRIVED = 3;           // a esta distancia del final ya llegó
 const OUT_MS = 200;
 const LOST_MS = 200;
 const JITTER = 1.5;
@@ -63,7 +64,8 @@ export function createLevel3(lanes = LANES, { half = LANE_HALF } = {}) {
         at = Math.max(at, i);
         inside = true;
         outSince = null;
-        if (at < points.length - 1) return [];
+        const left = points.length - 1 - at;
+        if (left && (left > BEHIND || distance(p, points.at(-1)) > ARRIVED)) return [];
         idealMm += length;
         index++;
         at = -1;

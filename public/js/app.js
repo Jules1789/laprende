@@ -15,7 +15,7 @@ import { mapSvg, transferMap, laneMap, podiumSvg } from './map.js';
 import { coach, nextGoal } from './coach.js';
 import { createTransfer, transferNotice } from './transfer.js';
 import { CIRCLES } from './level2.js';
-import { EXERCISES, LEVELS as ALL_LEVELS } from './exercises.js';
+import { GROUPS, LEVELS as ALL_LEVELS } from './exercises.js';
 import { GRADES, EVERY_GRADE } from './grades.js';
 import { MINIGAMES, seeded } from './minigames.js';
 import { createParty, DIFFICULTIES } from './party.js';
@@ -146,11 +146,12 @@ const progressScreen = createProgressScreen({ storage, levels: LEVELS, demo: Boo
 
 const starsIn = (level) => loadRecord(storage, level.key)?.stars ?? 0;
 const passed = (exercise) => levelsOf(exercise).filter(starsIn).length;
+const unfinished = (exercise) => passed(exercise) < GRADES;
 
 function renderRecord() {
-  $('records').replaceChildren(...EXERCISES.map((exercise) => {
-    const item = document.createElement('li'), done = passed(exercise);
-    item.innerHTML = `<span>${exercise.title}</span><span class="best">${done ? `${done} de ${GRADES}` : 'Sin empezar'}</span>`;
+  $('records').replaceChildren(...GROUPS.map(({ name, exercises }) => {
+    const item = document.createElement('li'), done = exercises.reduce((sum, e) => sum + passed(e), 0);
+    item.innerHTML = `<span>${name}</span><span class="best">${done ? `${done} de ${GRADES * exercises.length}` : 'Sin empezar'}</span>`;
     return item;
   }));
   $('progress-open').hidden = !progressScreen.available();
@@ -459,15 +460,25 @@ const goOn = (label) => (party ? ['Continuar torneo', offerTurn] : [label, offer
 
 function offerMenu() {
   choose(1);
-  const pending = EXERCISES.findIndex((exercise) => passed(exercise) < GRADES);
+  const pending = GROUPS.findIndex((group) => group.exercises.some(unfinished));
   showPanel({
     title: 'Elige qué practicar',
-    text: 'Cada ejercicio tiene 10 niveles. Solo Transferencia necesita aros de color.',
-    primary: pending < 0 ? EXERCISES.length : pending,
+    text: 'Cada ejercicio tiene 10 niveles.',
+    primary: pending < 0 ? GROUPS.length : pending,
     actions: [
-      ...EXERCISES.map((exercise) => [exercise.title, () => offerExercise(exercise)]),
+      ...GROUPS.map((group) => [group.name, () => offerGroup(group)]),
       ['Minijuegos', offerMinigames], ['Recalibrar', beginCalibration], ['Inicio', goHome],
     ],
+  });
+}
+
+function offerGroup(group) {
+  choose(1);
+  showPanel({
+    title: group.name,
+    text: group.text,
+    primary: Math.max(0, group.exercises.findIndex(unfinished)),
+    actions: [...group.exercises.map((exercise) => [exercise.title, () => offerExercise(exercise)]), ['Regresar', offerMenu]],
   });
 }
 
@@ -478,7 +489,7 @@ function offerExercise(exercise) {
     title: exercise.title,
     text: `Superas un nivel con 1 estrella. Llevas ${passed(exercise)} de ${GRADES}.`,
     grid: all.map((l) => ({ grade: l.grade, stars: starsIn(l), next: l === next, run: () => offerLevel(l) })),
-    actions: [[`Jugar nivel ${next.grade}`, () => offerLevel(next)], ['Ejercicios', offerMenu]],
+    actions: [[`Jugar nivel ${next.grade}`, () => offerLevel(next)], ['Ejercicios', () => offerGroup(GROUPS.find((g) => g.exercises.includes(exercise)))]],
   });
 }
 

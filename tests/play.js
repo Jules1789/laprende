@@ -1,9 +1,15 @@
-/** Juega solo: las puntas van a donde el juego sugiere, a 30 cuadros por segundo. */
-export function player(game, { speed = 90, shake = null } = {}) {
+/** Juega solo: las puntas van a donde el juego sugiere, a 30 cuadros por segundo. `detour`: lo que cada una pasea antes de empezar. */
+export function player(game, { speed = 90, shake = null, detour = 0 } = {}) {
   const tips = { left: { x: 60, y: 120 }, right: { x: 140, y: 120 } }, hidden = { left: false, right: false }, events = [];
-  let t = 1000;
+  let t = 1000, wandered = 0;
   const step = (goals = game.hint()) => {
     t += 33;
+    if (wandered < detour) {
+      const turn = wandered / 15;
+      wandered += speed * 0.033;
+      for (const hand in tips) { tips[hand].x += speed * 0.033 * Math.cos(turn); tips[hand].y -= speed * 0.033 * Math.sin(turn); }
+      goals = {};
+    }
     for (const hand of ['left', 'right']) {
       const goal = goals[hand], tip = tips[hand];
       if (!goal) continue;

@@ -41,7 +41,7 @@ El teléfono hace de laparoscopio sobre una caja real: se practica con pinzas y 
 Ya funciona:
 
 - calibración, escaneo de pinzas, prueba de seguimiento y nivel 1 de "Conoce tus pinzas", jugado en un teléfono con caja y pinzas reales;
-- seis ejercicios de 10 niveles, cada vez más difíciles: Conoce tus pinzas, Sigue el camino, Sostén y trabaja, Dos a la vez, No lo pierdas y Transferencia (este con seis aros de color); salvo lo anterior, probados solo con pinzas y aros simulados;
+- diez ejercicios de 10 niveles, cada vez más difíciles, en dos grupos. Sin material: Conoce tus pinzas, Sigue el camino, Sostén y trabaja, Dos a la vez, No lo pierdas, Empuja la pelota, La camilla, Aparta y trabaja y Despega. Con material: Transferencia, con seis aros de color; salvo lo anterior, probados solo con pinzas y aros simulados;
 - minijuegos Burbujas, Control de daños y Memoria, de 10 niveles, con récord propio y torneo de 2 a 4 jugadores por turnos;
 - porcentaje, estrellas, desglose y récord guardado en el teléfono;
 - historial de intentos en el teléfono, comparación de los últimos con los anteriores y resumen para compartir;
